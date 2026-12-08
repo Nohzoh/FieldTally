@@ -114,15 +114,17 @@ class NotificationCoordinator {
       // count of what was left out is read exactly once.
       final summarised = isLast && extra > 0;
 
+      final body = summarised
+          ? l10n.notificationMilestoneMore(
+              _label(milestone, language, registry),
+              extra,
+            )
+          : await _body(milestone, l10n, numbers);
+
       await service.show(
         id: PluginNotificationService.milestoneBaseId + i,
         title: _title(milestone, l10n, language, registry),
-        body: summarised
-            ? l10n.notificationMilestoneMore(
-                _label(milestone, language, registry),
-                extra,
-              )
-            : _body(milestone, l10n, numbers),
+        body: body,
       );
     }
   }
@@ -146,15 +148,56 @@ class NotificationCoordinator {
       ),
   };
 
-  String _body(
+  /// Picked round robin rather than always the first, so an agent who levels
+  /// up — or crosses a badge tier — often does not read the same line every
+  /// time (§3.7).
+  Future<String> _body(
     Milestone milestone,
     AppLocalizations l10n,
     NumberFormat numbers,
-  ) => switch (milestone) {
-    LevelReached() => l10n.notificationLevelBody,
-    TierReached(:final value) || MultipleReached(:final value) =>
-      l10n.notificationMilestoneBody(numbers.format(value)),
-  };
+  ) async {
+    switch (milestone) {
+      case LevelReached():
+        final lines = [
+          l10n.notificationLevelBody0,
+          l10n.notificationLevelBody1,
+          l10n.notificationLevelBody2,
+          l10n.notificationLevelBody3,
+          l10n.notificationLevelBody4,
+          l10n.notificationLevelBody5,
+        ];
+        final index = await _nextIndex(
+          SettingKeys.levelMessageCursor,
+          lines.length,
+        );
+        return lines[index];
+      case TierReached(:final value) || MultipleReached(:final value):
+        final lines = [
+          l10n.notificationMilestoneBody0,
+          l10n.notificationMilestoneBody1,
+          l10n.notificationMilestoneBody2,
+          l10n.notificationMilestoneBody3,
+          l10n.notificationMilestoneBody4,
+          l10n.notificationMilestoneBody5,
+        ];
+        final index = await _nextIndex(
+          SettingKeys.milestoneMessageCursor,
+          lines.length,
+        );
+        return lines[index](numbers.format(value));
+    }
+  }
+
+  /// Advances [key]'s counter and returns the slot it was on, modulo
+  /// [length] — a plain incrementing count rather than a stored index, so
+  /// the sequence stays stable even across a release that adds or removes a
+  /// line.
+  Future<int> _nextIndex(String key, int length) async {
+    final raw = await settings.read(key);
+    final current = int.tryParse(raw ?? '') ?? 0;
+    await settings.write(key, '${current + 1}');
+    return current % length;
+  }
 
   /// The counter's own name, for the surfaces that need it.
   String _label(

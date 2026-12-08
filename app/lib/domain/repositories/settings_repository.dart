@@ -31,6 +31,14 @@ abstract final class SettingKeys {
   /// Days without a snapshot before the reminder fires. Absent means seven.
   static const reminderDays = 'notifications.reminder_days';
 
+  /// How many level-up, and separately badge, celebration lines have been
+  /// shown so far — each taken modulo the list it picks from, so the two
+  /// rotate independently and an agent who levels up often does not read the
+  /// same line every time (§3.7). Absent means the first of each.
+  static const levelMessageCursor = 'notifications.level_message_cursor';
+  static const milestoneMessageCursor =
+      'notifications.milestone_message_cursor';
+
   /// Theme: 'system', 'light' or 'dark' (§3.9). Absent means following the
   /// system, which is the documented default.
   static const themeMode = 'appearance.theme_mode';

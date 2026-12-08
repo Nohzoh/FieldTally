@@ -885,9 +885,49 @@
       }
     }
   },
-  "notificationMilestoneBody": "Now at {value}.",
-  "@notificationMilestoneBody": {
-    "description": "Body of a badge milestone. The counter is in the title now (#103), so repeating it here would say the same thing twice on one notification.",
+  "notificationMilestoneBody0": "Now at {value}.",
+  "@notificationMilestoneBody0": {
+    "description": "One of several bodies for a badge milestone, shown round robin so the same line does not repeat every time (§3.7). The counter is in the title already, so repeating it here would say the same thing twice on one notification.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMilestoneBody1": "{value} and climbing.",
+  "@notificationMilestoneBody1": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMilestoneBody2": "Nice work — now at {value}.",
+  "@notificationMilestoneBody2": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMilestoneBody3": "{value} down, more to go.",
+  "@notificationMilestoneBody3": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMilestoneBody4": "That puts you at {value}.",
+  "@notificationMilestoneBody4": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMilestoneBody5": "Solid progress: {value}.",
+  "@notificationMilestoneBody5": {
     "placeholders": {
       "value": {
         "type": "String"
@@ -917,10 +957,15 @@
       }
     }
   },
-  "notificationLevelBody": "Well played, Agent.",
-  "@notificationLevelBody": {
-    "description": "The one place a word of celebration rings true: a level arrives once per import, where a badge can arrive three times in a row. Says nothing about a personal best, because an agent who recursed and climbed back is reaching this level for the second time and it still counts (#105)."
+  "notificationLevelBody0": "Well played, Agent.",
+  "@notificationLevelBody0": {
+    "description": "One of several bodies for a level-up notification, shown round robin so the same line does not repeat every time (§3.7). A level arrives once per import, where a badge can arrive three times in a row, which is why a word of celebration rings true here. None of the variants mention a personal best, because an agent who recursed and climbed back is reaching this level for the second time and it still counts."
   },
+  "notificationLevelBody1": "Onward, Agent.",
+  "notificationLevelBody2": "The Network takes note.",
+  "notificationLevelBody3": "XM well spent.",
+  "notificationLevelBody4": "Climbing steadily.",
+  "notificationLevelBody5": "Keep it up, Agent.",
   "notificationMilestoneMore": "{counter} and {count} other badges reached.",
   "@notificationMilestoneMore": {
     "placeholders": {
