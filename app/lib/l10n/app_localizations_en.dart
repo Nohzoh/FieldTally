@@ -1105,8 +1105,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String notificationMilestoneBody(String value) {
+  String notificationMilestoneBody0(String value) {
     return 'Now at $value.';
+  }
+
+  @override
+  String notificationMilestoneBody1(String value) {
+    return '$value and climbing.';
+  }
+
+  @override
+  String notificationMilestoneBody2(String value) {
+    return 'Nice work — now at $value.';
+  }
+
+  @override
+  String notificationMilestoneBody3(String value) {
+    return '$value down, more to go.';
+  }
+
+  @override
+  String notificationMilestoneBody4(String value) {
+    return 'That puts you at $value.';
+  }
+
+  @override
+  String notificationMilestoneBody5(String value) {
+    return 'Solid progress: $value.';
   }
 
   @override
@@ -1120,7 +1145,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationLevelBody => 'Well played, Agent.';
+  String get notificationLevelBody0 => 'Well played, Agent.';
+
+  @override
+  String get notificationLevelBody1 => 'Onward, Agent.';
+
+  @override
+  String get notificationLevelBody2 => 'The Network takes note.';
+
+  @override
+  String get notificationLevelBody3 => 'XM well spent.';
+
+  @override
+  String get notificationLevelBody4 => 'Climbing steadily.';
+
+  @override
+  String get notificationLevelBody5 => 'Keep it up, Agent.';
 
   @override
   String notificationMilestoneMore(String counter, int count) {

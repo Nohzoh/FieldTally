@@ -1840,11 +1840,41 @@ abstract class AppLocalizations {
   /// **'{tier} — {counter}'**
   String notificationMilestoneTitle(String counter, String tier);
 
-  /// Body of a badge milestone. The counter is in the title now (#103), so repeating it here would say the same thing twice on one notification.
+  /// One of several bodies for a badge milestone, shown round robin so the same line does not repeat every time (§3.7). The counter is in the title already, so repeating it here would say the same thing twice on one notification.
   ///
   /// In en, this message translates to:
   /// **'Now at {value}.'**
-  String notificationMilestoneBody(String value);
+  String notificationMilestoneBody0(String value);
+
+  /// No description provided for @notificationMilestoneBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} and climbing.'**
+  String notificationMilestoneBody1(String value);
+
+  /// No description provided for @notificationMilestoneBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice work — now at {value}.'**
+  String notificationMilestoneBody2(String value);
+
+  /// No description provided for @notificationMilestoneBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} down, more to go.'**
+  String notificationMilestoneBody3(String value);
+
+  /// No description provided for @notificationMilestoneBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'That puts you at {value}.'**
+  String notificationMilestoneBody4(String value);
+
+  /// No description provided for @notificationMilestoneBody5.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid progress: {value}.'**
+  String notificationMilestoneBody5(String value);
 
   /// A further whole multiple of a top tier the game keeps counting past (#87). Spelled out in words rather than as ×{count}: a notification is read aloud by the system, and the multiplication sign is read out inconsistently or skipped.
   ///
@@ -1858,11 +1888,41 @@ abstract class AppLocalizations {
   /// **'Level {level}'**
   String notificationLevelTitle(int level);
 
-  /// The one place a word of celebration rings true: a level arrives once per import, where a badge can arrive three times in a row. Says nothing about a personal best, because an agent who recursed and climbed back is reaching this level for the second time and it still counts (#105).
+  /// One of several bodies for a level-up notification, shown round robin so the same line does not repeat every time (§3.7). A level arrives once per import, where a badge can arrive three times in a row, which is why a word of celebration rings true here. None of the variants mention a personal best, because an agent who recursed and climbed back is reaching this level for the second time and it still counts.
   ///
   /// In en, this message translates to:
   /// **'Well played, Agent.'**
-  String get notificationLevelBody;
+  String get notificationLevelBody0;
+
+  /// No description provided for @notificationLevelBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Onward, Agent.'**
+  String get notificationLevelBody1;
+
+  /// No description provided for @notificationLevelBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'The Network takes note.'**
+  String get notificationLevelBody2;
+
+  /// No description provided for @notificationLevelBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'XM well spent.'**
+  String get notificationLevelBody3;
+
+  /// No description provided for @notificationLevelBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'Climbing steadily.'**
+  String get notificationLevelBody4;
+
+  /// No description provided for @notificationLevelBody5.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it up, Agent.'**
+  String get notificationLevelBody5;
 
   /// No description provided for @notificationMilestoneMore.
   ///

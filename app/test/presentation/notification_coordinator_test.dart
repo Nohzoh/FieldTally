@@ -126,17 +126,17 @@ void main() {
     });
   });
 
+  Future<void> announce(Map<String, int> before, Map<String, int> after) =>
+      coordinator.announceMilestones(
+        current: snap(after),
+        previous: snap(before),
+        registry: registry,
+        l10n: l10n,
+        language: 'en',
+      );
+
   group('milestone announcements (§3.7)', () {
     setUp(() => coordinator.setEnabled(true));
-
-    Future<void> announce(Map<String, int> before, Map<String, int> after) =>
-        coordinator.announceMilestones(
-          current: snap(after),
-          previous: snap(before),
-          registry: registry,
-          l10n: l10n,
-          language: 'en',
-        );
 
     test('a level is announced, and celebrated', () async {
       // The one milestone that arrives once per import rather than up to
@@ -241,6 +241,76 @@ void main() {
         service.shown.map((n) => n.id).toSet(),
         hasLength(service.shown.length),
       );
+    });
+  });
+
+  group('celebration lines rotate (§3.7)', () {
+    setUp(() => coordinator.setEnabled(true));
+
+    Future<String> levelBody(int level) async {
+      await coordinator.announceMilestones(
+        current: snap(const {}, level: level),
+        previous: snap(const {}, level: level - 1),
+        registry: registry,
+        l10n: l10n,
+        language: 'en',
+      );
+      return service.shown.last.body;
+    }
+
+    test('two level-ups in a row do not read the same line', () async {
+      final first = await levelBody(2);
+      final second = await levelBody(3);
+
+      expect(first, isNot(second));
+    });
+
+    test('wraps back to the first line once every other has shown', () async {
+      // AppLocalizationsEn declares six: notificationLevelBody0..5.
+      final bodies = [
+        for (var level = 2; level <= 8; level++) await levelBody(level),
+      ];
+
+      expect(
+        bodies[6],
+        bodies[0],
+        reason: 'the seventh wraps back to the first',
+      );
+      expect(bodies.toSet(), hasLength(6), reason: 'all six lines get used');
+    });
+
+    test(
+      'survives a fresh coordinator — the cursor lives in settings, not memory',
+      () async {
+        final first = await levelBody(2);
+
+        final again = NotificationCoordinator(
+          service: service,
+          settings: settings,
+        );
+        await again.announceMilestones(
+          current: snap(const {}, level: 3),
+          previous: snap(const {}, level: 2),
+          registry: registry,
+          l10n: l10n,
+          language: 'en',
+        );
+
+        expect(service.shown.last.body, isNot(first));
+      },
+    );
+
+    test('a level-up and a badge rotate on separate cursors', () async {
+      await levelBody(2);
+
+      await announce(
+        const {'Unique Portals Visited': 900},
+        const {'Unique Portals Visited': 1100},
+      );
+
+      // The badge cursor never moved above, so this is still its own first
+      // line, unaffected by how far the level-up cursor has advanced.
+      expect(service.shown.last.body, 'Now at 1,100.');
     });
   });
 }
