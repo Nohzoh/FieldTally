@@ -386,5 +386,32 @@
         "« À portée » inclut maintenant les compteurs au-delà d’onyx, avec le multiple suivant comme objectif, par exemple Onyx ×8."
       ]
     }
+  },
+  "20": {
+    "version": "1.16.0",
+    "title": {
+      "en": "Level-ups and badges say it differently each time",
+      "fr": "Niveaux et médailles ne disent plus toujours la même chose"
+    },
+    "features": {
+      "en": [
+        "Level-up and badge notifications now rotate through several celebratory lines instead of repeating the same one every time.",
+        "Cygnus's two Global Op medals, Global Battle and Global Deploy, now have their own icon."
+      ],
+      "fr": [
+        "Les notifications de niveau et de médaille affichent maintenant plusieurs messages différents au lieu de toujours répéter le même.",
+        "Les deux médailles Global Op de Cygnus, Global Battle et Global Deploy, ont maintenant leur propre icône."
+      ]
+    },
+    "fixes": {
+      "en": [
+        "The What's new dialog no longer loses its notes when completing an in-app update restarts the app right as the dialog appears.",
+        "The share card's \"Last snapshot\" period label no longer breaks across three lines on a phone."
+      ],
+      "fr": [
+        "La fenêtre « Nouveautés » ne perd plus ses notes quand terminer une mise à jour depuis l’app la redémarre juste au moment où la fenêtre apparaît.",
+        "L’étiquette « Dernier relevé » de la carte de partage ne se coupe plus sur trois lignes sur un téléphone."
+      ]
+    }
   }
 }
