@@ -106,7 +106,12 @@ void main() {
           for (final key in MedalIcon.emblemKeys)
             if (MedalIcon.rimFor(key) == MedalRim.anomalyGlobalOp) key,
         },
-        {'orion_link_and_field_points', 'apollo_mod_battle_points'},
+        {
+          'orion_link_and_field_points',
+          'apollo_mod_battle_points',
+          'cygnus_battle_beacons',
+          'cygnus_reso_points',
+        },
       );
     });
 

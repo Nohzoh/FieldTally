@@ -416,6 +416,8 @@ void _pin(Canvas c, Paint p, {required bool filled}) {
 const _anomalyGlobalOpEmblems = {
   'orion_link_and_field_points',
   'apollo_mod_battle_points',
+  'cygnus_battle_beacons',
+  'cygnus_reso_points',
 };
 
 const _anomalyEmblems = {'orion_tokens', 'apollo_tokens', 'cygnus_tokens'};
@@ -437,6 +439,21 @@ void _apolloMotif(Canvas c, Paint fill, Paint stroke) {
       ..lineTo(12, 9.4)
       ..lineTo(15.4, 14.2),
     stroke..strokeWidth = 2.3,
+  );
+}
+
+/// Cygnus: the swan itself — two strokes of wing, and the neck rising to a
+/// beak. Worn by every medal of its season, the one with no coin.
+void _cygnusMotif(Canvas c, Paint fill, Paint stroke) {
+  stroke.strokeWidth = 2.2;
+  _line(c, stroke, 5.4, 18.6, 11.4, 11.4);
+  _line(c, stroke, 8.6, 19, 14.6, 11.8);
+  c.drawPath(
+    Path()
+      ..moveTo(13.6, 19.2)
+      ..cubicTo(12.4, 10.4, 17.6, 7.8, 19.2, 10.6)
+      ..lineTo(21, 9.4),
+    stroke,
   );
 }
 
@@ -645,28 +662,20 @@ final _glyphs = <String, void Function(Canvas, Paint, Paint)>{
   // this is, and the label beside it says the rest.
   //
   // So the coin is no longer a mark of "Season medal". It is simply part of
-  // what Orion and Apollo look like, and Cygnus does without one.
+  // what Orion and Apollo look like. Cygnus wears no coin of its own, just
+  // the swan, on every medal of its season alike.
   'orion_link_and_field_points': _orionMotif,
   'orion_tokens': _orionMotif,
 
   'apollo_mod_battle_points': _apolloMotif,
   'apollo_tokens': _apolloMotif,
 
-  // Cygnus: the swan itself — two strokes of wing, and the neck rising to a
-  // beak. Its Global Ops have no counter to sit beside yet; when one appears,
-  // it takes this motif too.
-  'cygnus_tokens': (c, fill, stroke) {
-    stroke.strokeWidth = 2.2;
-    _line(c, stroke, 5.4, 18.6, 11.4, 11.4);
-    _line(c, stroke, 8.6, 19, 14.6, 11.8);
-    c.drawPath(
-      Path()
-        ..moveTo(13.6, 19.2)
-        ..cubicTo(12.4, 10.4, 17.6, 7.8, 19.2, 10.6)
-        ..lineTo(21, 9.4),
-      stroke,
-    );
-  },
+  // Cygnus: the season has two Global Ops rather than one, so the swan
+  // carries the stud on both — Global Battle and Global Deploy — and the
+  // bare ring on the season-wide Tokens ladder they sit beside.
+  'cygnus_tokens': _cygnusMotif,
+  'cygnus_battle_beacons': _cygnusMotif,
+  'cygnus_reso_points': _cygnusMotif,
 
   // A glyph traced: one stroke across its nodes.
   'translator': (c, fill, stroke) {
