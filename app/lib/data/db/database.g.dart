@@ -2373,10 +2373,11 @@ class $$SnapshotsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (counterValuesRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       Snapshot,
                       $SnapshotsTable,
-                      CounterValue
+                      CounterValue,
+                      $CounterValuesTable
                     >(
                       currentTable: table,
                       referencedTable: $$SnapshotsTableReferences
@@ -2387,8 +2388,8 @@ class $$SnapshotsTableTableManager
                             table,
                             p0,
                           ).counterValuesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.snapshotId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'snapshot_id',
                       typedResults: items,
                     ),
                 ];
