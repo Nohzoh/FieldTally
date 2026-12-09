@@ -25,9 +25,22 @@ jobs:
     name: Validate the counter registry
     runs-on: ubuntu-latest
     steps:
+      # The full history, so the base commit can be compared with.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Against the base as well: a change that keeps `updated_at` where it
+      # was is valid JSON and still never reaches an installed app.
       - name: Validate docs/registry/counters.json
-        run: python3 tool/validate_registry.py
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ]; then
+            python3 tool/validate_registry.py --against "$BASE"
+          else
+            python3 tool/validate_registry.py
+          fi
 
   build:
     name: Analyze, test & build APK

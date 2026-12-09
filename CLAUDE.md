@@ -130,6 +130,13 @@ published, never before. Getting this backwards sends thresholds to apps that
 cannot interpret them. It also cuts the other way, and usefully: a wrong
 threshold or a corrected date is a registry edit, not a release.
 
+Every change to the registry moves `updated_at` forward: an installed app
+adopts a downloaded copy only when it is strictly newer than the one it holds,
+and CI refuses a change that keeps the date. A second change on the same day
+takes a UTC timestamp (`2026-12-09T14:00:00Z`), which still orders after the
+plain date. Apps before 1.17.0 show that timestamp raw in Settings, so keep to
+plain dates while those are still installed unless the change cannot wait.
+
 Editing the registry means `docs/registry/counters.json` — never
 `app/assets/counters_registry_seed.json`, which is generated and CI-checked.
 Regenerate with `dart run tool/sync_registry_seed.dart` from `app/`, validate

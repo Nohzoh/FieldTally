@@ -84,7 +84,7 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(l10n.settingsRegistryCounters(registry.length)),
               subtitle: registry.updatedAt.isEmpty
                   ? null
-                  : Text(l10n.settingsRegistryUpdatedAt(registry.updatedAt)),
+                  : Text(l10n.settingsRegistryUpdatedAt(registry.updatedOn)),
               trailing: enabled ? const _RegistryCheckButton() : null,
             ),
           const Divider(),

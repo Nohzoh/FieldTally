@@ -4,12 +4,10 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../domain/models/counter_registry.dart';
 
-/// Loads the counter enrichment layer (§3.1.4).
+/// Reads the counter enrichment layer (§3.1.4): the copy bundled at build
+/// time, and the JSON of any copy, bundled or downloaded.
 ///
-/// In v1 only the copy bundled at build time is read. Fetching it online from
-/// GitHub Pages comes next: that is explicitly designed as a **progressive
-/// enhancement**, never a prerequisite — if it fails, the app silently carries
-/// on with what it already knows.
+/// Deciding which copy to use belongs to `CounterRegistryService`.
 class CounterRegistryLoader {
   const CounterRegistryLoader();
 
@@ -33,7 +31,7 @@ class CounterRegistryLoader {
   /// Decodes a registry from its raw JSON.
   ///
   /// Kept separate from [loadSeed] so it can be tested without the Flutter
-  /// asset bundle, and reused as-is by the future network fetch.
+  /// asset bundle, and so the downloaded copy goes through the same code.
   CounterRegistry parse(String rawJson) =>
       CounterRegistry.fromJson(jsonDecode(rawJson) as Map<String, dynamic>);
 }

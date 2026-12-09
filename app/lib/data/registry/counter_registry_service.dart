@@ -50,19 +50,29 @@ class CounterRegistryService {
 
   final DateTime Function() _now;
 
-  /// The registry to use right now: the cached copy if there is one, otherwise
+  /// The registry to use right now: whichever is newer of the cached copy and
   /// the copy bundled at build time.
+  ///
+  /// The bundled copy wins when an update of the app brought a newer one than
+  /// the last download, which is what a device with online updates turned off
+  /// or no network relies on.
   ///
   /// Never throws. A registry that cannot be read degrades the display — every
   /// counter falls back to its raw label — but must not stop the app.
   Future<CounterRegistry> load() async {
+    final seed = await loader.loadSeed();
     try {
-      final cached = await settings.read(SettingKeys.cachedRegistry);
-      if (cached != null) return loader.parse(cached);
+      final raw = await settings.read(SettingKeys.cachedRegistry);
+      if (raw == null) return seed;
+
+      final cached = loader.parse(raw);
+      if (cached.isSupported && !_isNewer(seed.updatedAt, cached.updatedAt)) {
+        return cached;
+      }
     } catch (_) {
       // A corrupt cache is not worth failing over: fall through to the seed.
     }
-    return loader.loadSeed();
+    return seed;
   }
 
   /// Whether the network refresh is allowed. Absent means enabled, which is
@@ -121,7 +131,9 @@ class CounterRegistryService {
       // replace a good cache. This is the client-side half of the guarantee
       // the CI validation makes on the other end (§7.3).
       final fetched = loader.parse(body);
-      if (fetched.length == 0) return await _unreachable();
+      if (fetched.length == 0 || !fetched.isSupported) {
+        return await _unreachable();
+      }
 
       // Adopt only what is strictly newer than what the device already has.
       //
@@ -151,7 +163,8 @@ class CounterRegistryService {
   Future<RegistryCheck> _unreachable() async =>
       RegistryCheck(RegistryCheckOutcome.unreachable, await load());
 
-  /// Dates are ISO `YYYY-MM-DD`, so a plain string comparison orders them.
+  /// Dates are ISO `YYYY-MM-DD`, optionally followed by a UTC time, so a
+  /// plain string comparison orders them.
   /// Anything unparseable is treated as not newer: refusing an update is
   /// recoverable, adopting a bad one is not.
   static bool _isNewer(String fetched, String current) {
@@ -181,7 +194,7 @@ enum RegistryCheckOutcome {
   /// The site answered with nothing newer than what the device has.
   upToDate,
 
-  /// The site could not be reached, or served nothing usable.
+  /// The site could not be reached, or served nothing this build can use.
   unreachable,
 }
 
