@@ -42,11 +42,17 @@ jobs:
   release:
     name: Build and sign the App Bundle, then tag
     runs-on: ubuntu-latest
+    # Every action is pinned to a commit rather than a tag: the keystore sits
+    # on this runner's disk during the build, and a moving tag should not
+    # decide what code runs next to it. Dependabot keeps the pins current.
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Tags, so a re-run cannot quietly recreate one that already exists.
           fetch-depth: 0
+          # The write token is not left in .git/config for the dependency code
+          # that pub and Gradle run; the tagging step is handed it alone.
+          persist-credentials: false
 
       # The version is settled once, here, and checked against the file the
       # bundle is actually built from. A tag that disagrees with pubspec.yaml
@@ -58,11 +64,18 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           PUBLISH: ${{ inputs.publish_to_play }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             tag="$GITHUB_REF_NAME"
           else
-            tag="v${{ inputs.version }}"
+            # A dispatch builds the branch it was started on. Only main has
+            # been through CI, so only main is released.
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::Releases are cut from main, not $GITHUB_REF."
+              exit 1
+            fi
+            tag="v$INPUT_VERSION"
           fi
           version="${tag#v}"
 
@@ -136,12 +149,12 @@ jobs:
           CODE: ${{ steps.release.outputs.code }}
         run: python3 tool/play_release_notes.py "$CODE" whatsnew
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: ${{ env.FLUTTER_CHANNEL }}
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -232,7 +245,7 @@ jobs:
       # fetch it. A dry run is therefore enough to produce a bundle for Play,
       # with no tag created — which is also what makes it a safe rehearsal.
       - name: Upload the App Bundle
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fieldtally-release-aab
           path: fieldtally-*.aab
@@ -251,11 +264,15 @@ jobs:
         env:
           TAG: ${{ steps.release.outputs.tag }}
           VERSION: ${{ steps.release.outputs.version }}
+          TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git tag -a "$TAG" -m "FieldTally $VERSION"
-          git push origin "$TAG"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" \
+            push origin "$TAG"
 
       # Last, because it is the only step that cannot be taken back: Play never
       # accepts a versionCode twice. Everything before this can be re-run, so a
