@@ -24,6 +24,13 @@ Dans une base de données locale, à l'intérieur de l'espace privé de
 l'application sur ton téléphone. Aucune autre application n'y a accès. La
 désinstallation efface tout.
 
+Une exception, qui dépend de toi et non de FieldTally : si la sauvegarde
+Android est activée sur ton téléphone, Android inclut cette base dans la
+sauvegarde de ton compte Google, chiffrée, comme pour les autres applications.
+C'est ce qui permet de retrouver ton historique sur un nouveau téléphone.
+FieldTally n'y a aucun accès ; tu peux désactiver cette sauvegarde dans les
+réglages d'Android.
+
 Tes données ne sortent que quand tu le demandes explicitement, et il n'y a que
 trois façons : un export CSV, une carte en image, ou tes totaux transmis à un
 agent à côté de toi pour comparer vos chiffres. Chaque fois, c'est toi qui

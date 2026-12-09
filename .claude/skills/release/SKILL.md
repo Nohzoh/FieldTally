@@ -12,9 +12,9 @@ request. Keystore setup and the human-facing procedure are in
 procedure.
 
 GitHub operations below are written as `gh` commands because that is what a
-maintainer runs. An agent in the sandbox has no token for it and uses the GitHub
-MCP tools instead — see `CLAUDE.md`, which also covers what cannot be run here
-at all.
+maintainer runs. An agent in the sandbox cannot use `./scripts/gh` and goes
+through `gh api` (REST) or its own GitHub tools instead — see `CLAUDE.md`,
+which also covers what cannot be run here at all.
 
 ## 1. Close the milestone
 

@@ -10,7 +10,11 @@
     <!-- So a reminder scheduled before a reboot is put back afterwards. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
+    <!-- allowBackup: Android's own backup, when the phone has it on, carries
+         the history to a new phone. The app has no server of its own to do
+         it, and the privacy page says so. -->
     <application
+        android:allowBackup="true"
         android:label="FieldTally"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

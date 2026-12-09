@@ -20,13 +20,13 @@ plugins {
 
 android {
     namespace = "io.nohzoh.fieldtally"
-    // Forcé à 37 : une dépendance du §5.1 l'exige (flutter.compileSdkVersion vaut 36).
+    // 37 because a dependency of §5.1 requires it (flutter.compileSdkVersion is 36).
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        // Requis par flutter_local_notifications (§3.7) pour que java.time soit
-        // disponible sur les Android antérieurs à l'API 26.
+        // Required by flutter_local_notifications (§3.7), so that java.time is
+        // available on Android versions before API 26.
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -34,7 +34,7 @@ android {
 
     defaultConfig {
         applicationId = "io.nohzoh.fieldtally"
-        // Android 8.0 — valeur par défaut proposée en §14 de la spec.
+        // Android 8.0, the default proposed in §14 of the specification.
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

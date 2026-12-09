@@ -22,8 +22,9 @@ alone.
 
 **`./scripts/gh` does not work here.** It reads a token from `.secrets/`, which
 is not in the container. Every GitHub operation — issues, pull requests, merges,
-workflow runs, check status — goes through the GitHub MCP tools. `git` over
-HTTPS works normally: fetch, push, and branches are fine.
+workflow runs, check status — goes through `gh api` (REST) or whatever GitHub
+tools the session offers. `git` over HTTPS works normally: fetch, push, and
+branches are fine.
 
 **There is no Android SDK, no emulator, and no device.** `apksigner`, `aapt` and
 `adb` are absent, and nothing can be installed or run. What this costs, and what
@@ -31,7 +32,22 @@ to do instead, is under *Verifying a release* below. The proxy also blocks
 `github.io` and `ingress.com`, so the published site and Niantic's pages cannot
 be fetched from here — ask for the text rather than guessing at it.
 
-`flutter` is at `/opt/flutter/bin`. It is not on `PATH` by default.
+Flutter is not installed. The SDK archive downloads through the proxy in a
+few minutes; take the version CI pins (`FLUTTER_VERSION` in
+`.github/workflows/ci.yml`):
+
+```sh
+mkdir -p /home/claude/sdk && cd /home/claude/sdk
+curl -sS -o flutter.tar.xz \
+  https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.5-stable.tar.xz
+tar xf flutter.tar.xz && rm flutter.tar.xz
+git config --global --add safe.directory /home/claude/sdk/flutter
+export PATH=/home/claude/sdk/flutter/bin:$PATH
+flutter --disable-analytics
+```
+
+The Android SDK is still absent, so `flutter build` cannot run; every other
+CI step can.
 
 ## Tests lie about layout
 
