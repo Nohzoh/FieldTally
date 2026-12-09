@@ -67,10 +67,7 @@ class _ConfigureWidgetScreenState extends ConsumerState<ConfigureWidgetScreen> {
         // Closing without saving must leave the placement cancelled, the
         // Android default `WidgetConfigureActivity` already set — this just
         // ends the activity, it never calls `finishConfiguring`.
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => SystemNavigator.pop(),
-        ),
+        leading: CloseButton(onPressed: () => SystemNavigator.pop()),
         actions: [
           TextButton(
             onPressed: tooFew || _saving ? null : () => _save(selection),

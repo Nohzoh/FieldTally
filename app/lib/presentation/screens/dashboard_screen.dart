@@ -13,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../providers/providers.dart';
 import '../widgets/changelog_dialog.dart';
 import '../widgets/sparkline.dart';
+import '../widgets/history_load_error.dart';
 
 /// Home screen: a handful of pinned counters (§3.3).
 ///
@@ -153,7 +154,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       body: cards.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(child: Text('$error')),
+        error: (error, _) => HistoryLoadError(error: error),
         data: (list) => list.isEmpty
             ? _Empty(
                 title: l10n.dashboardEmptyTitle,

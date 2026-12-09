@@ -12,6 +12,7 @@ import '../../domain/models/tracked_counter.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/providers.dart';
 import '../widgets/counter_tile.dart';
+import '../widgets/history_load_error.dart';
 
 /// Detailed stats view (§3.4).
 ///
@@ -31,14 +32,11 @@ class CounterListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.countersTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: BackButton(onPressed: () => context.go(Routes.home)),
       ),
       body: counters.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(child: Text('$error')),
+        error: (error, _) => HistoryLoadError(error: error),
         data: (list) => list.isEmpty
             ? _Empty(message: l10n.countersEmpty)
             : _CounterList(counters: list),

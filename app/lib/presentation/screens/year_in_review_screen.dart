@@ -39,10 +39,7 @@ class _YearInReviewScreenState extends ConsumerState<YearInReviewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.yearInReviewTitle('$year')),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: BackButton(onPressed: () => context.go(Routes.home)),
         actions: [
           if (years.length > 1)
             PopupMenuButton<int>(

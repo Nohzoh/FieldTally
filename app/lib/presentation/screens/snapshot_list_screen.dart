@@ -14,6 +14,7 @@ import '../../domain/history_export.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/providers.dart';
 import '../widgets/activity_heatmap.dart';
+import '../widgets/history_load_error.dart';
 
 /// List of saved snapshots (§3.2).
 ///
@@ -31,10 +32,7 @@ class SnapshotListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.snapshotsTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: BackButton(onPressed: () => context.go(Routes.home)),
         actions: [
           // Import and export both live here rather than on the dashboard:
           // this is the screen about the history itself.
@@ -71,11 +69,7 @@ class SnapshotListScreen extends ConsumerWidget {
       ),
       body: snapshots.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _Message(
-          icon: Icons.error_outline,
-          title: l10n.homeLoadError,
-          detail: '$error',
-        ),
+        error: (error, _) => HistoryLoadError(error: error),
         data: (list) => list.isEmpty
             ? _Message(
                 icon: Icons.query_stats,
