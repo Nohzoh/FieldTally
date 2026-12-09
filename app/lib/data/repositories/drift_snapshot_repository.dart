@@ -37,40 +37,70 @@ class DriftSnapshotRepository implements SnapshotRepository {
   }
 
   @override
+  Future<List<DateTime>> recordedTimes() async {
+    final query = _db.selectOnly(_db.snapshots)
+      ..addColumns([_db.snapshots.recordedAt]);
+    return [
+      for (final row in await query.get()) row.read(_db.snapshots.recordedAt)!,
+    ];
+  }
+
+  @override
   Future<StoredSnapshot> save(StatSnapshot snapshot) async {
-    final id = _uuid.v4();
     final importedAt = DateTime.now();
+    late final String id;
 
     // The snapshot and its counters land together or not at all: a snapshot
     // without its values would skew every computation derived from it.
     await _db.transaction(() async {
-      await _db
-          .into(_db.snapshots)
-          .insert(
-            SnapshotsCompanion.insert(
-              id: id,
-              agentName: snapshot.agentName,
-              faction: snapshot.faction,
-              timeSpan: snapshot.timeSpan.name,
-              recordedAt: snapshot.recordedAt,
-              level: Value(snapshot.level),
-              importedAt: importedAt,
-            ),
-          );
-
-      await _db.batch((batch) {
-        batch.insertAll(_db.counterValues, [
-          for (final entry in snapshot.counters.entries)
-            CounterValuesCompanion.insert(
-              snapshotId: id,
-              exportHeader: entry.key,
-              value: entry.value,
-            ),
-        ]);
-      });
+      id = await _insert(snapshot, importedAt);
     });
 
     return StoredSnapshot(id: id, importedAt: importedAt, snapshot: snapshot);
+  }
+
+  @override
+  Future<void> saveAll(List<StatSnapshot> snapshots) async {
+    if (snapshots.isEmpty) return;
+
+    final importedAt = DateTime.now();
+    await _db.transaction(() async {
+      for (final snapshot in snapshots) {
+        await _insert(snapshot, importedAt);
+      }
+    });
+  }
+
+  /// Writes one snapshot and its counters. Callers run it in a transaction.
+  Future<String> _insert(StatSnapshot snapshot, DateTime importedAt) async {
+    final id = _uuid.v4();
+
+    await _db
+        .into(_db.snapshots)
+        .insert(
+          SnapshotsCompanion.insert(
+            id: id,
+            agentName: snapshot.agentName,
+            faction: snapshot.faction,
+            timeSpan: snapshot.timeSpan.name,
+            recordedAt: snapshot.recordedAt,
+            level: Value(snapshot.level),
+            importedAt: importedAt,
+          ),
+        );
+
+    await _db.batch((batch) {
+      batch.insertAll(_db.counterValues, [
+        for (final entry in snapshot.counters.entries)
+          CounterValuesCompanion.insert(
+            snapshotId: id,
+            exportHeader: entry.key,
+            value: entry.value,
+          ),
+      ]);
+    });
+
+    return id;
   }
 
   @override

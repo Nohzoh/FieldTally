@@ -53,7 +53,9 @@ class _ImportCsvScreenState extends ConsumerState<ImportCsvScreen> {
       final read = AgentStatsCsvParser(
         registry: registry,
       ).parse(_controller.text);
-      final existing = await ref.read(snapshotRepositoryProvider).latest();
+      final repository = ref.read(snapshotRepositoryProvider);
+      final existing = await repository.latest();
+      final recordedAt = await repository.recordedTimes();
 
       if (!mounted) return;
       setState(() {
@@ -63,6 +65,7 @@ class _ImportCsvScreenState extends ConsumerState<ImportCsvScreen> {
           registry: registry,
           ignoredLines: read.ignoredLines,
           headerIgnored: read.headerIgnored,
+          alreadyRecordedAt: recordedAt,
         );
       });
     } on ExportParseException catch (e) {
@@ -135,6 +138,13 @@ class _ImportCsvScreenState extends ConsumerState<ImportCsvScreen> {
                 if (plan != null && plan.isBlocked) ...[
                   const SizedBox(height: 16),
                   ImportAnomalyCard(plan: plan, dates: dates),
+                ],
+                if (plan != null && plan.alreadyRecorded > 0) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.importAlreadyRecorded(plan.alreadyRecorded),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ],
                 if (plan != null && !plan.isEmpty) ...[
                   const SizedBox(height: 20),

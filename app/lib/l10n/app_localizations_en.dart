@@ -129,6 +129,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAnywayConfirm => 'Save anyway';
 
   @override
+  String get snapshotAlreadyRecorded =>
+      'This snapshot is already in your history, so there is nothing new to save.';
+
+  @override
   String get snapshotSaved => 'Snapshot saved.';
 
   @override
@@ -615,6 +619,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count lines were not snapshots and were skipped.',
       one: '1 line was not a snapshot and was skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAlreadyRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count snapshots are already in your history and were skipped.',
+      one: '1 snapshot is already in your history and was skipped.',
     );
     return '$_temp0';
   }

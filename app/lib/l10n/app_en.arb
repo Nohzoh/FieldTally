@@ -57,6 +57,7 @@
   "saveAnywayTitle": "Save despite the anomaly?",
   "saveAnywayBody": "This snapshot is inconsistent with your history. Saving it will durably skew your diffs, charts and badge projections.\n\nOnly continue if you know exactly why.",
   "saveAnywayConfirm": "Save anyway",
+  "snapshotAlreadyRecorded": "This snapshot is already in your history, so there is nothing new to save.",
   "snapshotSaved": "Snapshot saved.",
   "anomalyPartialPeriodTitle": "Partial period detected",
   "anomalyRegressionTitle": "Inconsistent with your history",
@@ -495,6 +496,14 @@
   },
   "importCsvIgnored": "{count, plural, =1{1 line was not a snapshot and was skipped.} other{{count} lines were not snapshots and were skipped.}}",
   "@importCsvIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAlreadyRecorded": "{count, plural, =1{1 snapshot is already in your history and was skipped.} other{{count} snapshots are already in your history and were skipped.}}",
+  "@importAlreadyRecorded": {
     "placeholders": {
       "count": {
         "type": "int"

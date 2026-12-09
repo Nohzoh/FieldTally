@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'Save anyway'**
   String get saveAnywayConfirm;
 
+  /// No description provided for @snapshotAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'This snapshot is already in your history, so there is nothing new to save.'**
+  String get snapshotAlreadyRecorded;
+
   /// No description provided for @snapshotSaved.
   ///
   /// In en, this message translates to:
@@ -1086,6 +1092,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 line was not a snapshot and was skipped.} other{{count} lines were not snapshots and were skipped.}}'**
   String importCsvIgnored(int count);
+
+  /// No description provided for @importAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 snapshot is already in your history and was skipped.} other{{count} snapshots are already in your history and were skipped.}}'**
+  String importAlreadyRecorded(int count);
 
   /// No description provided for @importCsvHeaderIgnored.
   ///

@@ -21,9 +21,10 @@ class CsvImportPlan {
     this.partialPeriods = const [],
     this.ignoredLines = 0,
     this.headerIgnored = false,
+    this.alreadyRecorded = 0,
   });
 
-  /// Chronological, oldest first.
+  /// Chronological, oldest first. Only what is not in the history yet.
   final List<StatSnapshot> snapshots;
 
   /// Every backwards step found, wherever it sits in the file.
@@ -50,6 +51,13 @@ class CsvImportPlan {
   /// True when a header was present but did not fit the rows, so the column
   /// order came from Appendix B instead (#132).
   final bool headerIgnored;
+
+  /// Rows left out because the history already holds a snapshot recorded at
+  /// that instant, or because an earlier row of the same file does.
+  ///
+  /// Reading an export back onto a phone that already has part of it is the
+  /// ordinary case, so these are skipped and counted rather than refused.
+  final int alreadyRecorded;
 
   /// Anything worth saying about what was passed over.
   bool get hasNotes => ignoredLines > 0 || headerIgnored;
@@ -81,17 +89,28 @@ class CsvImportPlanner {
   final ImportGuards guards;
 
   CsvImportPlan plan(
-    List<StatSnapshot> snapshots, {
+    List<StatSnapshot> read, {
     StatSnapshot? existingLatest,
     CounterRegistry? registry,
     int ignoredLines = 0,
     bool headerIgnored = false,
+    Iterable<DateTime> alreadyRecordedAt = const [],
   }) {
+    final known = {
+      for (final at in alreadyRecordedAt) at.millisecondsSinceEpoch,
+    };
+    final snapshots = [
+      for (final snapshot in read)
+        if (known.add(snapshot.recordedAt.millisecondsSinceEpoch)) snapshot,
+    ];
+    final alreadyRecorded = read.length - snapshots.length;
+
     if (snapshots.isEmpty) {
-      return const CsvImportPlan(
-        snapshots: [],
-        regressions: [],
+      return CsvImportPlan(
+        snapshots: const [],
+        regressions: const [],
         counterCount: 0,
+        alreadyRecorded: alreadyRecorded,
       );
     }
 
@@ -143,6 +162,7 @@ class CsvImportPlanner {
       partialPeriods: partialPeriods,
       ignoredLines: ignoredLines,
       headerIgnored: headerIgnored,
+      alreadyRecorded: alreadyRecorded,
     );
   }
 }

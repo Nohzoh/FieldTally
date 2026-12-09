@@ -21,9 +21,7 @@ Future<void> commitImport(
   required AppLocalizations l10n,
 }) async {
   final repository = ref.read(snapshotRepositoryProvider);
-  for (final snapshot in snapshots) {
-    await repository.save(snapshot);
-  }
+  await repository.saveAll(snapshots);
 
   await ref
       .read(notificationCoordinatorProvider)

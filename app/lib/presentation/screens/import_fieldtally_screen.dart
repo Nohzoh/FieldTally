@@ -52,7 +52,9 @@ class _ImportFieldTallyScreenState
     try {
       final snapshots = const FieldTallyCsvParser().parse(picked.content);
       final registry = await ref.read(counterRegistryProvider.future);
-      final existing = await ref.read(snapshotRepositoryProvider).latest();
+      final repository = ref.read(snapshotRepositoryProvider);
+      final existing = await repository.latest();
+      final recordedAt = await repository.recordedTimes();
 
       if (!mounted) return;
       setState(() {
@@ -60,6 +62,7 @@ class _ImportFieldTallyScreenState
           snapshots,
           existingLatest: existing?.snapshot,
           registry: registry,
+          alreadyRecordedAt: recordedAt,
         );
       });
     } on ExportParseException catch (e) {
@@ -130,6 +133,13 @@ class _ImportFieldTallyScreenState
                 if (plan != null && plan.isBlocked) ...[
                   const SizedBox(height: 16),
                   ImportAnomalyCard(plan: plan, dates: dates),
+                ],
+                if (plan != null && plan.alreadyRecorded > 0) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.importAlreadyRecorded(plan.alreadyRecorded),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ],
                 if (plan != null && !plan.isEmpty) ...[
                   const SizedBox(height: 20),
