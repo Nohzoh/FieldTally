@@ -137,4 +137,59 @@ void main() {
       expect(plan.isBlocked, isFalse);
     });
   });
+
+  group('snapshots already in the history', () {
+    test('are left out and counted', () {
+      final plan = planner.plan(
+        [
+          at(DateTime(2026, 1, 1), const {'Hacks': 10}),
+          at(DateTime(2026, 2, 1), const {'Hacks': 20}),
+          at(DateTime(2026, 3, 1), const {'Hacks': 30}),
+        ],
+        alreadyRecordedAt: [DateTime(2026, 1, 1), DateTime(2026, 2, 1)],
+      );
+
+      expect(plan.snapshots.map((s) => s.recordedAt), [DateTime(2026, 3, 1)]);
+      expect(plan.alreadyRecorded, 2);
+      expect(plan.isBlocked, isFalse);
+    });
+
+    test('match on the instant, not on how the time is expressed', () {
+      final local = DateTime(2026, 1, 1, 12);
+
+      final plan = planner.plan(
+        [
+          at(local, const {'Hacks': 10}),
+        ],
+        alreadyRecordedAt: [local.toUtc()],
+      );
+
+      expect(plan.isEmpty, isTrue);
+      expect(plan.alreadyRecorded, 1);
+    });
+
+    test('a file holding only known snapshots plans nothing', () {
+      final plan = planner.plan(
+        [
+          at(DateTime(2026, 1, 1), const {'Hacks': 10}),
+        ],
+        alreadyRecordedAt: [DateTime(2026, 1, 1)],
+      );
+
+      expect(plan.isEmpty, isTrue);
+      expect(plan.alreadyRecorded, 1);
+      expect(plan.isBlocked, isFalse);
+    });
+
+    test('a row repeated within the file is kept once', () {
+      final plan = planner.plan([
+        at(DateTime(2026, 1, 1), const {'Hacks': 10}),
+        at(DateTime(2026, 1, 1), const {'Hacks': 10}),
+        at(DateTime(2026, 2, 1), const {'Hacks': 20}),
+      ]);
+
+      expect(plan.snapshots, hasLength(2));
+      expect(plan.alreadyRecorded, 1);
+    });
+  });
 }

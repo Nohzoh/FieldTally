@@ -130,6 +130,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAnywayConfirm => 'Enregistrer quand même';
 
   @override
+  String get snapshotAlreadyRecorded =>
+      'Ce relevé est déjà dans ton historique : il n\'y a rien de nouveau à enregistrer.';
+
+  @override
   String get snapshotSaved => 'Relevé enregistré.';
 
   @override
@@ -622,6 +626,17 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count lignes n\'étaient pas des relevés et ont été ignorées.',
       one: '1 ligne n\'était pas un relevé et a été ignorée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAlreadyRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count relevés sont déjà dans ton historique et ont été ignorés.',
+      one: '1 relevé est déjà dans ton historique et a été ignoré.',
     );
     return '$_temp0';
   }

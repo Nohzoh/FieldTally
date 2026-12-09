@@ -38,6 +38,10 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
   ExportParseException? _error;
   bool _saving = false;
 
+  /// The history already holds a snapshot recorded at the same instant: the
+  /// same export shared a second time. Nothing is offered for saving then.
+  bool _alreadyRecorded = false;
+
   /// The analysis produced something to show — a preview or an error.
   bool get _hasResult => _parsed != null || _error != null;
 
@@ -77,16 +81,22 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
       _parsed = null;
       _check = null;
       _error = null;
+      _alreadyRecorded = false;
     });
 
     try {
       final snapshot = ref.read(parserProvider).parseSingle(_controller.text);
-      final previous = await ref.read(snapshotRepositoryProvider).latest();
+      final repository = ref.read(snapshotRepositoryProvider);
+      final previous = await repository.latest();
+      final recordedAt = await repository.recordedTimes();
       final registry = await ref.read(counterRegistryProvider.future);
 
       if (!mounted) return;
       setState(() {
         _parsed = snapshot;
+        _alreadyRecorded = recordedAt.any(
+          (at) => at.isAtSameMomentAs(snapshot.recordedAt),
+        );
         _check = ref
             .read(importGuardsProvider)
             .check(snapshot, previous: previous?.snapshot, registry: registry);
@@ -208,7 +218,10 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
                 ],
                 // The anomaly comes before the preview: it is the information
                 // the decision hinges on, it should not have to be scrolled to.
-                if (_check?.isBlocked ?? false) ...[
+                if (_alreadyRecorded) ...[
+                  const SizedBox(height: 16),
+                  const _AlreadyRecordedCard(),
+                ] else if (_check?.isBlocked ?? false) ...[
                   const SizedBox(height: 16),
                   _AnomalyCard(check: _check!),
                 ],
@@ -222,7 +235,7 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
           // Pinned at the bottom: otherwise the 59 counters of the preview
           // would have to be scrolled past to reach the save button, and any
           // anomaly would leave the screen at the very moment of deciding.
-          if (_parsed != null && _check != null)
+          if (_parsed != null && _check != null && !_alreadyRecorded)
             _SaveActionBar(
               check: _check!,
               saving: _saving,
@@ -253,6 +266,38 @@ class _Instructions extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(l10n.instructionsBody),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AlreadyRecordedCard extends StatelessWidget {
+  const _AlreadyRecordedCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Card(
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              color: scheme.onSecondaryContainer,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).snapshotAlreadyRecorded,
+                style: TextStyle(color: scheme.onSecondaryContainer),
+              ),
+            ),
           ],
         ),
       ),

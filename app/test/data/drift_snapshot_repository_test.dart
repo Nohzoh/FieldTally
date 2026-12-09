@@ -4,6 +4,8 @@ import 'package:fieldtally/data/repositories/drift_snapshot_repository.dart';
 import 'package:fieldtally/domain/models/stat_snapshot.dart';
 import 'package:fieldtally/domain/models/time_span.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/data.dart';
+import 'package:uuid/uuid.dart';
 
 StatSnapshot snapshotAt(DateTime date, Map<String, int> counters) =>
     StatSnapshot(
@@ -163,4 +165,69 @@ void main() {
 
     expect((await repository.all()).single.snapshot.timeSpan, TimeSpan.week);
   });
+
+  group('recorded times', () {
+    test('lists when every stored snapshot was recorded', () async {
+      await repository.save(
+        snapshotAt(DateTime(2026, 1, 15, 13, 7, 39), const {'Hacks': 1}),
+      );
+      await repository.save(
+        snapshotAt(DateTime(2026, 2, 1, 8), const {'Hacks': 2}),
+      );
+
+      final times = await repository.recordedTimes();
+
+      expect(
+        times.map((t) => t.millisecondsSinceEpoch),
+        unorderedEquals([
+          DateTime(2026, 1, 15, 13, 7, 39).millisecondsSinceEpoch,
+          DateTime(2026, 2, 1, 8).millisecondsSinceEpoch,
+        ]),
+      );
+    });
+  });
+
+  group('saving an import', () {
+    test('saves every snapshot with its counters', () async {
+      await repository.saveAll([
+        snapshotAt(DateTime(2026, 1, 1), const {'Hacks': 1}),
+        snapshotAt(DateTime(2026, 1, 2), const {'Hacks': 2, 'Glyphs': 3}),
+      ]);
+
+      final all = await repository.all();
+      expect(all, hasLength(2));
+      expect(all.first.snapshot.counters, {'Hacks': 2, 'Glyphs': 3});
+    });
+
+    test('saves nothing when one snapshot cannot be written', () async {
+      // Two snapshots under one identifier: the second insert breaks the
+      // primary key, which must undo the first.
+      final repeating = DriftSnapshotRepository(db, uuid: _SameUuid());
+
+      await expectLater(
+        repeating.saveAll([
+          snapshotAt(DateTime(2026, 1, 1), const {'Hacks': 1}),
+          snapshotAt(DateTime(2026, 1, 2), const {'Hacks': 2}),
+        ]),
+        throwsA(anything),
+      );
+
+      expect(await repository.all(), isEmpty);
+    });
+
+    test('an empty import writes nothing', () async {
+      await repository.saveAll(const []);
+
+      expect(await repository.all(), isEmpty);
+    });
+  });
+}
+
+/// Hands out the same identifier every time.
+class _SameUuid extends Uuid {
+  const _SameUuid();
+
+  @override
+  String v4({Map<String, dynamic>? options, V4Options? config}) =>
+      'same-identifier';
 }

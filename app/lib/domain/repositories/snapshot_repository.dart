@@ -38,7 +38,20 @@ abstract interface class SnapshotRepository {
   /// there is nothing to compare against.
   Future<StoredSnapshot?> latest();
 
+  /// When each stored snapshot was recorded, in no particular order.
+  ///
+  /// What tells an export already in the history apart from a new one: two
+  /// snapshots recorded at the same instant are the same snapshot.
+  Future<List<DateTime>> recordedTimes();
+
   Future<StoredSnapshot> save(StatSnapshot snapshot);
+
+  /// Saves every snapshot of an import, all of them or none.
+  ///
+  /// One transaction for the whole list: an import that fails halfway leaves
+  /// the history as it was, and the history is reloaded once rather than once
+  /// per snapshot.
+  Future<void> saveAll(List<StatSnapshot> snapshots);
 
   /// Replaces an existing snapshot wholesale.
   ///

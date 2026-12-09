@@ -196,6 +196,29 @@ void main() {
     });
   });
 
+  group('an export already in the history', () {
+    testWidgets('is shown but not offered for saving', (tester) async {
+      final repository = await pumpApp(tester);
+      await goToAddScreen(tester);
+      await analyze(tester, fixture(allTimePath));
+      await tester.tap(find.text('Save this snapshot'));
+      await tester.pumpAndSettle();
+
+      await goToAddScreen(tester);
+      await analyze(tester, fixture(allTimePath));
+
+      expect(
+        find.text(
+          'This snapshot is already in your history, so there is nothing '
+          'new to save.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Save this snapshot'), findsNothing);
+      expect(await repository.all(), hasLength(1));
+    });
+  });
+
   group('guards on screen (§3.1.3)', () {
     testWidgets('a WEEK export is flagged and the primary action refuses', (
       tester,
