@@ -20,6 +20,12 @@ day that stops being true.
 In a local database, inside the app's private storage on your phone. No other
 app can read it. Uninstalling erases everything.
 
+One exception, which is yours to decide rather than FieldTally's: if Android
+backup is on for your phone, Android includes this database in your Google
+account's backup, encrypted, as it does for other apps. That is what brings
+your history back on a new phone. FieldTally has no access to it, and you can
+turn that backup off in Android's settings.
+
 Your data leaves only when you ask it to, and there are only three ways: a CSV
 export, a stats card, or your totals handed to an agent next to you so the two
 of you can compare. Each time you start the send, you see what is going before

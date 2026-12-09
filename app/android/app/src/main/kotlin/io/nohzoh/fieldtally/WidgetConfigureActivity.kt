@@ -36,12 +36,13 @@ class WidgetConfigureActivity : FlutterActivity() {
             AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
+    // Android requires super.onCreate() on every path, including the one that
+    // closes straight away: skipping it throws SuperNotCalledException.
+    super.onCreate(savedInstanceState)
+
     if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
       finish()
-      return
     }
-
-    super.onCreate(savedInstanceState)
   }
 
   // configureWidgetMain lives in lib/main.dart itself (#189) rather than a
