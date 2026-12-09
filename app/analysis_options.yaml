@@ -8,6 +8,12 @@
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
 analyzer:
+  # Implicit dynamic is where a typo in a JSON key or a forgotten type
+  # argument hides, so it is refused rather than inferred.
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
   exclude:
     - build/**
     - android/**
@@ -26,8 +32,19 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # A future nobody awaits loses its error silently; the deliberate ones
+    # say so with unawaited().
+    unawaited_futures: true
+    discarded_futures: true
+    # Resources left open outlive the screen that opened them.
+    cancel_subscriptions: true
+    close_sinks: true
+    # Everything else keeps types explicit and values immutable by default.
+    avoid_dynamic_calls: true
+    only_throw_errors: true
+    always_declare_return_types: true
+    type_annotate_public_apis: true
+    prefer_final_locals: true
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
