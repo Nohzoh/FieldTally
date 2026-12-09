@@ -128,6 +128,12 @@ flutter analyze
 flutter test
 ```
 
+A Claude Code hook (`.claude/settings.json`) runs the last four of these
+through `tool/pre_commit_checks.sh` before any `git commit` that touches
+`app/`, and blocks the commit when one fails. Without the SDK it lets the
+commit through and says so; install the SDK rather than relying on that.
+The script runs by hand too.
+
 `flutter test` takes several minutes in this container. `dart format` is not
 optional and not cosmetic: running it late once reformatted **51 untouched
 files** and the whole change had to be redone by hand to keep the diff readable.

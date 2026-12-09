@@ -72,6 +72,22 @@ anyone with no network.
 
 A release that forgets its headline fails `changelog_test`, in both languages.
 
+The same entry becomes the Play Store release notes: title, then the two lists
+under the app's own headings. Play refuses more than **500 characters per
+language**, and the workflow only measures them after it has been dispatched.
+Measure them before the bump is merged, while shortening a sentence is still
+free:
+
+```sh
+python3 tool/play_release_notes.py <versionCode> /tmp/whatsnew
+```
+
+It writes `whatsnew-en-US` and `whatsnew-fr-FR`, prints each one's length,
+and refuses an over-long one by name. Trust its count over `wc`, which counts
+bytes outside a UTF-8 locale. French runs longer than English for the same content, so it is
+usually the French list that needs trimming. Cut detail from the lists rather
+than items from the release: the title is the sentence that gets read.
+
 Same commit as the version bump. Bundled at build time, never fetched: the app
 promises to work with no network, and a screen that only appears after an
 update must not depend on being online.
@@ -114,8 +130,8 @@ nothing is published to GitHub: the app reaches people through the Play Store
 tag. Use it when the question is whether signing works — or to produce a bundle
 for Play without tagging.
 
-The job's last step sends the bundle to the closed-testing track as a
-completed release and submits it for Google's review, with notes generated from `app/assets/changelog.json`. It is skipped
+The job's last step sends the bundle to the closed-testing track (`alpha`) as
+a completed release and submits it for Google's review, with notes generated from `app/assets/changelog.json`. It is skipped
 by a dry run, and by `-f publish_to_play=false` on a real one.
 
 Dispatching without `dry_run` is the irreversible step, and doubly so now: it
@@ -176,6 +192,9 @@ Play only once.
   in step. Twice now a correction landed in French only, once leaving the
   English pages telling agents to download a file that does not exist (#137).
 - Tell the user the fingerprint and the commit the build carries.
+- Once the user says the version is live, run the `post-release-checks` skill:
+  what a release has to be seen doing on a phone, and the checks that only a
+  shipped build can settle.
 
 ## Traps already paid for
 
@@ -188,6 +207,9 @@ Play only once.
   launch while code waits for a release. Data only newer code can read must
   ship *after* that release, never in the same breath.
 
+- **Play's 500-character limit is per language, and found late.** An entry
+  that passes `changelog_test` can still be refused by Play. Step 3 measures
+  it; skipping that means a dispatched workflow failing on its notes.
 - **The keystore password is single.** PKCS12 ignores a separate key password;
   `keytool` warns and drops it. Two different passwords fail much later, at
   packaging, with `Given final block not properly padded`.
