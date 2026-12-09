@@ -93,6 +93,18 @@ the date.
   properly. Until the user says no tester still runs an earlier version, keep
   to plain dates in the registry anyway.
 
+**Seen once, so only an update can show it**
+
+- After an in-app update, the What's new dialog is there on the first launch
+  and stays until it is closed. The update restarts the app, and the dialog
+  must survive that restart rather than count as already seen.
+
+**The share card**
+
+- The segment showing the gain since the previous import is labelled
+  "Latest" in English and "Dernier" in French, and the label is not cut off on the
+  phone. Widget tests cannot tell, because of the test font.
+
 **Smaller fixes worth a glance**
 
 - Adding the home-screen widget opens its configuration screen without a
