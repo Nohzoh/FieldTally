@@ -177,10 +177,7 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.addSnapshotTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: CloseButton(onPressed: () => context.go(Routes.home)),
       ),
       body: Column(
         children: [

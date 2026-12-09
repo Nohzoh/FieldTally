@@ -15,6 +15,7 @@ import '../../domain/share_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/providers.dart';
 import '../widgets/share_card.dart';
+import '../widgets/history_load_error.dart';
 
 /// Preview and share of the stats card (§3.8).
 ///
@@ -48,14 +49,11 @@ class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.shareCardTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: BackButton(onPressed: () => context.go(Routes.home)),
       ),
       body: card.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text('$error')),
+        error: (error, _) => HistoryLoadError(error: error),
         data: (data) => data == null
             ? _Empty(
                 title: l10n.shareCardEmptyTitle,

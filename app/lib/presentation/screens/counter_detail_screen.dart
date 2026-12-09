@@ -103,10 +103,9 @@ class _CounterDetailScreenState extends ConsumerState<CounterDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(label),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          // Back to whichever screen opened the counter; the list when
-          // nothing sits below it.
+        // Back to whichever screen opened the counter; the list when nothing
+        // sits below it.
+        leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.counters),
         ),

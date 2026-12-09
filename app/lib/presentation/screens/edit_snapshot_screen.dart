@@ -105,10 +105,7 @@ class _EditSnapshotScreenState extends ConsumerState<EditSnapshotScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.editSnapshotTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => context.go(Routes.snapshots),
-        ),
+        leading: CloseButton(onPressed: () => context.go(Routes.snapshots)),
       ),
       body: Column(
         children: [

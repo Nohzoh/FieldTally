@@ -219,6 +219,26 @@ void main() {
     });
   });
 
+  group('screen readers', () {
+    testWidgets('the add screen\'s close button is labelled', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await goToAddScreen(tester);
+
+      expect(find.bySemanticsLabel('Close'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('the snapshot list\'s back button is labelled', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpApp(tester);
+      await goToSnapshots(tester);
+
+      expect(find.bySemanticsLabel('Back'), findsOneWidget);
+      semantics.dispose();
+    });
+  });
+
   group('guards on screen (§3.1.3)', () {
     testWidgets('a WEEK export is flagged and the primary action refuses', (
       tester,

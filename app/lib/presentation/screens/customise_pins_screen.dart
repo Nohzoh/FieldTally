@@ -49,10 +49,7 @@ class _CustomisePinsScreenState extends ConsumerState<CustomisePinsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.customiseTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: CloseButton(onPressed: () => context.go(Routes.home)),
         actions: [
           TextButton(
             onPressed: tooFew ? null : () => _save(selection),

@@ -61,10 +61,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.settingsTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(Routes.home),
-        ),
+        leading: BackButton(onPressed: () => context.go(Routes.home)),
       ),
       body: ListView(
         children: [
