@@ -1,0 +1,11 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Where `dart run drift_dev make-migrations` keeps the schema of
+          # every released version, and writes the migration tests from them.
+          databases:
+            fieldtally: lib/data/db/database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
