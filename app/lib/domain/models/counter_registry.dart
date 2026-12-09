@@ -133,8 +133,22 @@ class CounterRegistry {
   /// Fallback category for any counter not yet enriched.
   static const fallbackCategoryKey = 'other';
 
+  /// The newest `schema_version` this build knows how to read. A registry
+  /// declaring a later one was written for a newer app and is not used.
+  static const supportedSchemaVersion = 1;
+
   final int schemaVersion;
+
+  /// A date (`YYYY-MM-DD`) or a UTC timestamp (`YYYY-MM-DDTHH:MM:SSZ`). Both
+  /// order correctly as plain strings, which is how two registries are
+  /// compared.
   final String updatedAt;
+
+  /// The day part of [updatedAt], for display.
+  String get updatedOn => updatedAt.split('T').first;
+
+  /// Whether this build can read the registry.
+  bool get isSupported => schemaVersion <= supportedSchemaVersion;
   final Map<String, CounterCategory> categories;
 
   final Map<String, CounterEnrichment> _byExportHeader;

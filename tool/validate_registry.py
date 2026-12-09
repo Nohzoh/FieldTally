@@ -6,18 +6,29 @@ categorisation for every user at once: the file is fetched at startup by every
 install of the app.
 
 Checks: valid JSON, well-formed counter keys, categories from the allowed list,
-no duplicates (key or export header), strictly increasing badge thresholds.
+no duplicates (key or export header), strictly increasing badge thresholds, and
+an `updated_at` that is a date or a UTC timestamp.
 
-    python3 tool/validate_registry.py [path]
+With `--against REV`, also checks that a file whose content differs from the
+one at that git revision carries a strictly later `updated_at`. Installed apps
+adopt a fetched registry only when it is newer than the one they hold, so a
+change that keeps the date never reaches a device that already has it.
+
+    python3 tool/validate_registry.py [path] [--against REV]
 """
 
+import argparse
 from datetime import datetime
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 KEY_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
+# A date, or a UTC timestamp for a second change on the same day. Both order
+# correctly as plain strings, which is how the app compares them.
+UPDATED_AT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$")
 REQUIRED = ("export_header", "category", "order", "label")
 
 
@@ -37,6 +48,20 @@ def validate(path: Path) -> list[str]:
             errors.append(f"missing root field: {field}")
     if errors:
         return errors
+
+    updated_at = doc["updated_at"]
+    if not isinstance(updated_at, str) or not UPDATED_AT_RE.match(updated_at):
+        errors.append(
+            f"'updated_at' ({updated_at!r}) must be YYYY-MM-DD or "
+            "YYYY-MM-DDTHH:MM:SSZ"
+        )
+    else:
+        try:
+            datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+        except ValueError:
+            errors.append(f"'updated_at' ({updated_at!r}) is not a real date")
+    if not isinstance(doc["schema_version"], int) or doc["schema_version"] < 1:
+        errors.append("'schema_version' must be a positive integer")
 
     # --- Categories ---
     categories = doc["categories"]
@@ -181,11 +206,55 @@ def validate(path: Path) -> list[str]:
     return errors
 
 
+REGISTRY_IN_REPO = "docs/registry/counters.json"
+
+
+def check_against(path: Path, rev: str) -> list[str]:
+    """Requires a later `updated_at` when the content moved since [rev]."""
+    shown = subprocess.run(
+        ["git", "show", f"{rev}:{REGISTRY_IN_REPO}"],
+        capture_output=True,
+        text=True,
+    )
+    if shown.returncode != 0:
+        # No registry at that revision, or a revision this clone does not
+        # have: nothing to compare with.
+        print(f"(no registry at {rev} to compare with)")
+        return []
+
+    try:
+        before = json.loads(shown.stdout)
+    except json.JSONDecodeError:
+        return []
+    after = json.loads(path.read_text(encoding="utf-8"))
+
+    def content(doc: dict) -> dict:
+        return {k: v for k, v in doc.items() if k != "updated_at"}
+
+    if content(before) == content(after):
+        return []
+
+    old, new = str(before.get("updated_at", "")), str(after["updated_at"])
+    if new > old:
+        return []
+    return [
+        f"the registry changed since {rev[:12]} but 'updated_at' did not move "
+        f"forward ({old!r} -> {new!r}); installed apps would ignore the change. "
+        "Use today's date, or a UTC timestamp for a second change today."
+    ]
+
+
 def main() -> int:
-    default = Path(__file__).resolve().parent.parent / "docs/registry/counters.json"
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else default
+    default = Path(__file__).resolve().parent.parent / REGISTRY_IN_REPO
+    parser = argparse.ArgumentParser()
+    parser.add_argument("path", nargs="?", type=Path, default=default)
+    parser.add_argument("--against", metavar="REV")
+    args = parser.parse_args()
+    path = args.path
 
     errors = validate(path)
+    if not errors and args.against:
+        errors = check_against(path, args.against)
     if errors:
         print(f"❌ {path}: {len(errors)} error(s)", file=sys.stderr)
         for err in errors:

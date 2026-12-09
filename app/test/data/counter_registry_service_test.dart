@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:fieldtally/data/db/database.dart';
 import 'package:fieldtally/data/registry/counter_registry_service.dart';
 import 'package:fieldtally/data/repositories/drift_settings_repository.dart';
+import 'package:fieldtally/domain/models/counter_registry.dart';
 import 'package:fieldtally/domain/repositories/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -21,8 +22,9 @@ const seedPath = 'assets/counters_registry_seed.json';
 String remoteRegistry({
   String updatedAt = '2099-01-01',
   String label = 'Remote Hacks',
+  int schemaVersion = 1,
 }) => jsonEncode({
-  'schema_version': 1,
+  'schema_version': schemaVersion,
   'updated_at': updatedAt,
   'categories': [
     {
@@ -94,6 +96,32 @@ void main() {
       expect(registry.forExportHeader('Hacks')!.label('en'), 'Remote Hacks');
     });
 
+    test('the bundled copy wins over an older cached one', () async {
+      // An update of the app can bring a newer registry than the last
+      // download, and a device with online updates off never downloads again.
+      await settings.write(
+        SettingKeys.cachedRegistry,
+        remoteRegistry(updatedAt: '2000-01-01'),
+      );
+
+      final registry = await service().load();
+
+      expect(registry.length, greaterThan(50));
+    });
+
+    test('a cached copy written for a newer app is not used', () async {
+      await settings.write(
+        SettingKeys.cachedRegistry,
+        remoteRegistry(
+          schemaVersion: CounterRegistry.supportedSchemaVersion + 1,
+        ),
+      );
+
+      final registry = await service().load();
+
+      expect(registry.length, greaterThan(50));
+    });
+
     test('a corrupt cache falls back rather than failing', () async {
       // The app must start even if the cache was truncated by a crash.
       await settings.write(SettingKeys.cachedRegistry, 'not json at all');
@@ -105,6 +133,35 @@ void main() {
   });
 
   group('refreshing (§3.1.4)', () {
+    test('ignores a registry written for a newer app', () async {
+      final check = await service(
+        client: responding(
+          remoteRegistry(
+            schemaVersion: CounterRegistry.supportedSchemaVersion + 1,
+          ),
+        ),
+      ).checkNow();
+
+      expect(check.outcome, RegistryCheckOutcome.unreachable);
+      expect(await settings.read(SettingKeys.cachedRegistry), isNull);
+    });
+
+    test('a timestamp later the same day counts as newer', () async {
+      await settings.write(
+        SettingKeys.cachedRegistry,
+        remoteRegistry(updatedAt: '2099-01-01'),
+      );
+
+      final check = await service(
+        client: responding(
+          remoteRegistry(updatedAt: '2099-01-01T09:30:00Z', label: 'Later'),
+        ),
+      ).checkNow();
+
+      expect(check.outcome, RegistryCheckOutcome.updated);
+      expect(check.registry.forExportHeader('Hacks')!.label('en'), 'Later');
+    });
+
     test('fetches on first run and adopts the result', () async {
       final registry = await service(
         client: responding(remoteRegistry()),
