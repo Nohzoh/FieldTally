@@ -325,7 +325,7 @@ void main() {
           jsonEncode({
             'schema_version': 1,
             'updated_at': '2099-09-09',
-            'categories': [],
+            'categories': <Object>[],
             'counters': <String, dynamic>{},
           }),
         ),
