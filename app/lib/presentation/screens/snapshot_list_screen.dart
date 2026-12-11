@@ -122,13 +122,47 @@ Future<void> _exportHistory(BuildContext context, WidgetRef ref) async {
   );
 }
 
-class _SnapshotList extends ConsumerWidget {
+/// The snapshots, most recent first.
+///
+/// Tapping a row reads it against the one before it. A long press picks a row
+/// as one end of a comparison instead, and the next row tapped is the other
+/// end, whichever of the two was recorded first.
+class _SnapshotList extends ConsumerStatefulWidget {
   const _SnapshotList({required this.snapshots});
 
   final List<StoredSnapshot> snapshots;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SnapshotList> createState() => _SnapshotListState();
+}
+
+class _SnapshotListState extends ConsumerState<_SnapshotList> {
+  /// The row picked by a long press, waiting for the other end.
+  StoredSnapshot? _picked;
+
+  void _open(StoredSnapshot tapped) {
+    final picked = _picked;
+    if (picked == null) {
+      context.go(Routes.snapshotChanges(tapped.id));
+      return;
+    }
+    if (picked.id == tapped.id) {
+      setState(() => _picked = null);
+      return;
+    }
+    final (
+      earlier,
+      later,
+    ) = picked.snapshot.recordedAt.isBefore(tapped.snapshot.recordedAt)
+        ? (picked, tapped)
+        : (tapped, picked);
+    context.go(Routes.snapshotChanges(later.id, from: earlier.id));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshots = widget.snapshots;
+    final picked = _picked;
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final format = DateFormat(l10n.snapshotDateFormat, locale);
@@ -141,67 +175,80 @@ class _SnapshotList extends ConsumerWidget {
       for (final stored in snapshots) stored.snapshot,
     ]);
 
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 88),
-      itemCount: snapshots.length + 1,
-      separatorBuilder: (context, index) => const Divider(height: 1),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ActivityHeatmap(
-                activityByDay: activity,
-                from: dates.first,
-                to: dates.last,
-              ),
-              const SizedBox(height: 12),
-            ],
-          );
-        }
-
-        final stored = snapshots[index - 1];
-        final snapshot = stored.snapshot;
-
-        return ListTile(
-          // The row itself opens what this snapshot recorded that the one
-          // before it had not (#147). The bookkeeping actions stay on the
-          // right, where they were: reviewing is what an agent comes here to
-          // do, correcting and deleting are what they come here to do rarely.
-          onTap: () => context.go(Routes.snapshotChanges(stored.id)),
-          // A migrated snapshot has no level: the Agent Stats format carries
-          // no such column (Appendix B), so the avatar says so rather than
-          // printing the absence.
-          leading: CircleAvatar(
-            child: Text(snapshot.level?.toString() ?? l10n.unknownValue),
-          ),
-          title: Text(format.format(snapshot.recordedAt)),
-          subtitle: Text(
-            l10n.snapshotSubtitle(snapshot.counters.length, snapshot.agentName),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.edit_outlined),
-                tooltip: l10n.editSnapshotTooltip,
-                onPressed: () => context.go(Routes.editSnapshot(stored.id)),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: l10n.deleteSnapshotTooltip,
-                onPressed: () => _confirmDelete(context, ref, stored),
-              ),
-            ],
-          ),
-        );
+    // While a row waits for its other end, system back cancels the pick
+    // rather than leaving the screen.
+    return PopScope(
+      canPop: picked == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _picked = null);
       },
+      child: ListView.separated(
+        padding: const EdgeInsets.only(bottom: 88),
+        itemCount: snapshots.length + 1,
+        separatorBuilder: (context, index) => const Divider(height: 1),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (picked != null)
+                  _CompareHint(onCancel: () => setState(() => _picked = null)),
+                ActivityHeatmap(
+                  activityByDay: activity,
+                  from: dates.first,
+                  to: dates.last,
+                ),
+                const SizedBox(height: 12),
+              ],
+            );
+          }
+
+          final stored = snapshots[index - 1];
+          final snapshot = stored.snapshot;
+
+          return ListTile(
+            // The row itself opens what changed. The bookkeeping actions stay
+            // on the right: reviewing is what an agent comes here to do,
+            // correcting and deleting are what they come here to do rarely.
+            onTap: () => _open(stored),
+            onLongPress: () => setState(() => _picked = stored),
+            selected: picked?.id == stored.id,
+            // A migrated snapshot has no level: the Agent Stats format carries
+            // no such column (Appendix B), so the avatar says so rather than
+            // printing the absence.
+            leading: CircleAvatar(
+              child: Text(snapshot.level?.toString() ?? l10n.unknownValue),
+            ),
+            title: Text(format.format(snapshot.recordedAt)),
+            subtitle: Text(
+              l10n.snapshotSubtitle(
+                snapshot.counters.length,
+                snapshot.agentName,
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: l10n.editSnapshotTooltip,
+                  onPressed: () => context.go(Routes.editSnapshot(stored.id)),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: l10n.deleteSnapshotTooltip,
+                  onPressed: () => _confirmDelete(context, stored),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
   Future<void> _confirmDelete(
     BuildContext context,
-    WidgetRef ref,
     StoredSnapshot stored,
   ) async {
     final l10n = AppLocalizations.of(context);
@@ -225,8 +272,42 @@ class _SnapshotList extends ConsumerWidget {
     );
 
     if (confirmed ?? false) {
+      if (_picked?.id == stored.id) setState(() => _picked = null);
       await ref.read(snapshotRepositoryProvider).delete(stored.id);
     }
+  }
+}
+
+/// Says what a long press started, and how to leave it.
+class _CompareHint extends StatelessWidget {
+  const _CompareHint({required this.onCancel});
+
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Material(
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.snapshotsCompareHint,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
+              ),
+            ),
+            TextButton(onPressed: onCancel, child: Text(l10n.cancel)),
+          ],
+        ),
+      ),
+    );
   }
 }
 

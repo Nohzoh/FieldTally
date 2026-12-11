@@ -225,32 +225,91 @@ final withinReachProvider = Provider<List<ReachableBadge>>((ref) {
   );
 });
 
-/// What one snapshot recorded that the one before it had not (#147).
-///
-/// Null when the id names the earliest snapshot, which has nothing before it —
-/// and, for the same reason and with the same answer, when it names no
-/// snapshot at all. The screen is reached by tapping a row, so an unknown id
-/// is not a state an agent can arrive in.
-///
-/// Ordered here rather than trusting the repository's order: the pair is
-/// "this snapshot and the one recorded before it", which is a fact about
-/// `recordedAt` and not about the order rows came back in.
-final snapshotChangesProvider = Provider.family<SnapshotChanges?, String>((
-  ref,
-  id,
-) {
-  final stored = ref.watch(snapshotsProvider).asData?.value ?? const [];
-  final registry = ref.watch(counterRegistryProvider).asData?.value;
+/// The two snapshots a "What changed" reading runs between, with the history
+/// it was chosen from.
+class SnapshotComparison {
+  const SnapshotComparison({
+    required this.earlier,
+    required this.later,
+    required this.history,
+    required this.changes,
+  });
 
-  final sorted = [...stored]
-    ..sort((a, b) => a.snapshot.recordedAt.compareTo(b.snapshot.recordedAt));
-  final index = sorted.indexWhere((s) => s.id == id);
-  if (index <= 0) return null;
+  final StoredSnapshot earlier;
+  final StoredSnapshot later;
 
-  return SnapshotChangesBuilder(
-    registry: registry,
-  ).between(earlier: sorted[index - 1].snapshot, later: sorted[index].snapshot);
-});
+  /// Every stored snapshot, oldest first: what either end can move to.
+  final List<StoredSnapshot> history;
+
+  final SnapshotChanges changes;
+
+  /// Snapshots the start can move to: those recorded strictly before the end,
+  /// most recent first. Strictly, so the interval never runs backwards or
+  /// collapses to a single moment.
+  List<StoredSnapshot> get startChoices => [
+    for (final s in history.reversed)
+      if (s.snapshot.recordedAt.isBefore(later.snapshot.recordedAt)) s,
+  ];
+
+  /// Snapshots the end can move to: those recorded strictly after the start,
+  /// most recent first.
+  List<StoredSnapshot> get endChoices => [
+    for (final s in history.reversed)
+      if (s.snapshot.recordedAt.isAfter(earlier.snapshot.recordedAt)) s,
+  ];
+}
+
+/// Which two snapshots to read between: [to] is the end, [from] the start.
+///
+/// A null [from] means the snapshot recorded just before [to], which is what
+/// tapping a row in the list asks for.
+typedef SnapshotInterval = ({String to, String? from});
+
+/// What changed between two snapshots.
+///
+/// Null when there is no start to read from: [SnapshotInterval.to] names the
+/// earliest snapshot and no start was chosen, or names no snapshot at all.
+/// A chosen start that no longer exists, or that is not strictly earlier than
+/// the end, falls back to the snapshot just before the end rather than
+/// reading the interval backwards.
+///
+/// Ordered here rather than trusting the repository's order: "the one before"
+/// is a fact about `recordedAt` and not about the order rows came back in.
+final snapshotChangesProvider =
+    Provider.family<SnapshotComparison?, SnapshotInterval>((ref, interval) {
+      final stored = ref.watch(snapshotsProvider).asData?.value ?? const [];
+      final registry = ref.watch(counterRegistryProvider).asData?.value;
+
+      final sorted = [
+        ...stored,
+      ]..sort((a, b) => a.snapshot.recordedAt.compareTo(b.snapshot.recordedAt));
+      final toIndex = sorted.indexWhere((s) => s.id == interval.to);
+      if (toIndex < 0) return null;
+      final later = sorted[toIndex];
+
+      StoredSnapshot? earlier;
+      if (interval.from != null) {
+        for (final s in sorted) {
+          if (s.id == interval.from &&
+              s.snapshot.recordedAt.isBefore(later.snapshot.recordedAt)) {
+            earlier = s;
+          }
+        }
+      }
+      if (earlier == null) {
+        if (toIndex == 0) return null;
+        earlier = sorted[toIndex - 1];
+      }
+
+      return SnapshotComparison(
+        earlier: earlier,
+        later: later,
+        history: sorted,
+        changes: SnapshotChangesBuilder(
+          registry: registry,
+        ).between(earlier: earlier.snapshot, later: later.snapshot),
+      );
+    });
 
 /// Counter state derived from the whole history (§3.1.2, §3.2).
 ///
