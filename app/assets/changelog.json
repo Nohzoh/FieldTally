@@ -413,5 +413,32 @@
         "L’étiquette « Dernier relevé » de la carte de partage ne se coupe plus sur trois lignes."
       ]
     }
+  },
+  "21": {
+    "version": "1.17.0",
+    "title": {
+      "en": "Compare any two snapshots",
+      "fr": "Compare deux relevés au choix"
+    },
+    "features": {
+      "en": [
+        "What changed can now compare any two snapshots: tap either date to pick it, or long-press one snapshot in the list and tap another."
+      ],
+      "fr": [
+        "« Ce qui a changé » compare deux relevés au choix : touche une date pour la changer, ou appui long sur un relevé puis touche-en un autre."
+      ]
+    },
+    "fixes": {
+      "en": [
+        "Importing the same snapshot twice no longer stores it twice, and a file import is saved all at once.",
+        "A newer counter list bundled with the app is no longer hidden by an older downloaded one.",
+        "Back and close buttons are announced by TalkBack, and error messages are translated."
+      ],
+      "fr": [
+        "Un relevé importé deux fois n’est plus dupliqué, et un import s’enregistre d’un seul coup.",
+        "La liste de compteurs fournie avec l’app n’est plus masquée par une liste téléchargée plus ancienne.",
+        "TalkBack annonce les boutons retour et fermer, et les messages d’erreur sont traduits."
+      ]
+    }
   }
 }
