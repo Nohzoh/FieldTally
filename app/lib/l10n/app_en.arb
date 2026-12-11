@@ -1012,17 +1012,6 @@
   "@snapshotChangesTitle": {
     "description": "Title of the screen reached by tapping a snapshot (#147). Deliberately not \"this outing\": the app cannot know whether two snapshots bracket an afternoon of play or six idle weeks — the agent chose when to record, and that choice is the only boundary there is."
   },
-  "snapshotChangesInterval": "{from} → {to}",
-  "@snapshotChangesInterval": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
   "snapshotChangesSpan": "{count, plural, =0{less than a day} one{1 day} other{{count} days}}",
   "@snapshotChangesSpan": {
     "description": "How long the interval lasted. Rounded down to whole days, and saying so below one: an afternoon reads as \"less than a day\" rather than as zero.",
@@ -1042,7 +1031,7 @@
   },
   "snapshotChangesValues": "{from} → {to}",
   "@snapshotChangesValues": {
-    "description": "A counter's two ends on one row. Separate from snapshotChangesInterval, which joins two dates: they read the same today and have no reason to stay identical in every language.",
+    "description": "A counter's two ends on one row.",
     "placeholders": {
       "from": {
         "type": "String"
@@ -1054,6 +1043,36 @@
   },
   "snapshotChangesNone": "Nothing moved between these two snapshots.",
   "snapshotChangesNoPrevious": "This is your earliest snapshot, so there is nothing before it to compare against.",
+  "snapshotChangesPickStart": "Compare from",
+  "@snapshotChangesPickStart": {
+    "description": "Title of the sheet that moves the start of the interval to another snapshot."
+  },
+  "snapshotChangesPickEnd": "Compare up to",
+  "@snapshotChangesPickEnd": {
+    "description": "Title of the sheet that moves the end of the interval to another snapshot."
+  },
+  "snapshotChangesStartLabel": "Start: {date}. Change",
+  "@snapshotChangesStartLabel": {
+    "description": "Screen reader label of the button showing the start of the interval.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "snapshotChangesEndLabel": "End: {date}. Change",
+  "@snapshotChangesEndLabel": {
+    "description": "Screen reader label of the button showing the end of the interval.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "snapshotsCompareHint": "Tap a second snapshot to compare it with this one.",
+  "@snapshotsCompareHint": {
+    "description": "Shown in the snapshot list after a long press on a row, until a second row is tapped or the choice is cancelled."
+  },
   "withinReachTitle": "Within reach",
   "@withinReachTitle": {
     "description": "A ranking of badges by how long each would take at the recent pace, across every counter (#148). Distinct from the counter list's \"closest to its next tier\" sort, which measures the share of the stretch already crossed — a counter at 95 % of onyx can be four hundred days out."

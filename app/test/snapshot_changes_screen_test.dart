@@ -176,6 +176,134 @@ void main() {
     });
   });
 
+  group('choosing both ends', () {
+    final history = [
+      at(DateTime(2026, 6, 1), const {'Hacks': 10}),
+      at(DateTime(2026, 6, 8), const {'Hacks': 20}),
+      at(DateTime(2026, 6, 15), const {'Hacks': 35}),
+    ];
+
+    testWidgets('a chosen start reads across the snapshots in between', (
+      tester,
+    ) async {
+      final sorted = byDate(await pump(tester, history: history));
+
+      router.go(Routes.snapshotChanges(sorted[2].id, from: sorted[0].id));
+      await tester.pumpAndSettle();
+
+      expect(find.text('10 → 35'), findsOneWidget);
+      expect(find.text('+25'), findsOneWidget);
+      expect(find.textContaining('14 days'), findsOneWidget);
+    });
+
+    testWidgets('a start that is not earlier than the end is not used', (
+      tester,
+    ) async {
+      final sorted = byDate(await pump(tester, history: history));
+
+      router.go(Routes.snapshotChanges(sorted[1].id, from: sorted[2].id));
+      await tester.pumpAndSettle();
+
+      // Read against the snapshot just before the end, never backwards.
+      expect(find.text('10 → 20'), findsOneWidget);
+      expect(find.text('+10'), findsOneWidget);
+    });
+
+    testWidgets('the start moves to any snapshot before the end', (
+      tester,
+    ) async {
+      final sorted = byDate(await pump(tester, history: history));
+
+      router.go(Routes.snapshotChanges(sorted[2].id));
+      await tester.pumpAndSettle();
+      expect(find.text('+15'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('snapshotChangesStart')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Compare from'), findsOneWidget);
+      final sheet = find.byType(BottomSheet);
+      // The end itself is not offered: an interval needs two moments.
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('15 June 2026 at 00:00'),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text('1 June 2026 at 00:00')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('10 → 35'), findsOneWidget);
+      expect(find.text('+25'), findsOneWidget);
+    });
+
+    testWidgets('the end moves to any snapshot after the start', (
+      tester,
+    ) async {
+      final sorted = byDate(await pump(tester, history: history));
+
+      router.go(Routes.snapshotChanges(sorted[1].id));
+      await tester.pumpAndSettle();
+      expect(find.text('10 → 20'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('snapshotChangesEnd')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Compare up to'), findsOneWidget);
+      final sheet = find.byType(BottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text('1 June 2026 at 00:00')),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: sheet,
+          matching: find.text('15 June 2026 at 00:00'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The start stays where it was.
+      expect(find.text('10 → 35'), findsOneWidget);
+    });
+
+    testWidgets('an interval where nothing moved keeps its ends movable', (
+      tester,
+    ) async {
+      final sorted = byDate(
+        await pump(
+          tester,
+          history: [
+            at(DateTime(2026, 6, 1), const {'Hacks': 10}),
+            at(DateTime(2026, 6, 8), const {'Hacks': 20}),
+            at(DateTime(2026, 6, 15), const {'Hacks': 20}),
+          ],
+        ),
+      );
+
+      router.go(Routes.snapshotChanges(sorted[2].id));
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing moved between these two snapshots.'), findsOne);
+
+      await tester.tap(find.byKey(const ValueKey('snapshotChangesStart')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('1 June 2026 at 00:00'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('+10'), findsOneWidget);
+    });
+  });
+
   group('getting there', () {
     testWidgets('tapping a row in the snapshot list opens it', (tester) async {
       await pump(
@@ -195,6 +323,67 @@ void main() {
 
       expect(find.text('What changed'), findsOneWidget);
       expect(find.text('+14'), findsOneWidget);
+    });
+
+    testWidgets('a long press and a second tap compare any two rows', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        history: [
+          at(DateTime(2026, 6, 1), const {'Hacks': 10}),
+          at(DateTime(2026, 6, 8), const {'Hacks': 20}),
+          at(DateTime(2026, 6, 15), const {'Hacks': 35}),
+        ],
+      );
+
+      router.go(Routes.snapshots);
+      await tester.pumpAndSettle();
+
+      // Most recent first: the oldest is the last row. Picked first, so the
+      // order of the two taps does not decide which end is which.
+      await tester.longPress(find.byType(ListTile).last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Tap a second snapshot to compare it with this one.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byType(ListTile).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('What changed'), findsOneWidget);
+      expect(find.text('10 → 35'), findsOneWidget);
+      expect(find.text('+25'), findsOneWidget);
+    });
+
+    testWidgets('the pick can be cancelled', (tester) async {
+      await pump(
+        tester,
+        history: [
+          at(DateTime(2026, 6, 1), const {'Hacks': 10}),
+          at(DateTime(2026, 6, 8), const {'Hacks': 20}),
+          at(DateTime(2026, 6, 15), const {'Hacks': 35}),
+        ],
+      );
+
+      router.go(Routes.snapshots);
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byType(ListTile).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Tap a second snapshot to compare it with this one.'),
+        findsNothing,
+      );
+
+      // Back to an ordinary tap: this row against the one before it.
+      await tester.tap(find.byType(ListTile).first);
+      await tester.pumpAndSettle();
+      expect(find.text('20 → 35'), findsOneWidget);
     });
   });
 }

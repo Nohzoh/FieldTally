@@ -1978,12 +1978,6 @@ abstract class AppLocalizations {
   /// **'What changed'**
   String get snapshotChangesTitle;
 
-  /// No description provided for @snapshotChangesInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'{from} → {to}'**
-  String snapshotChangesInterval(String from, String to);
-
   /// How long the interval lasted. Rounded down to whole days, and saying so below one: an afternoon reads as "less than a day" rather than as zero.
   ///
   /// In en, this message translates to:
@@ -1996,7 +1990,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 counter moved} other{{count} counters moved}}'**
   String snapshotChangesCount(int count);
 
-  /// A counter's two ends on one row. Separate from snapshotChangesInterval, which joins two dates: they read the same today and have no reason to stay identical in every language.
+  /// A counter's two ends on one row.
   ///
   /// In en, this message translates to:
   /// **'{from} → {to}'**
@@ -2013,6 +2007,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is your earliest snapshot, so there is nothing before it to compare against.'**
   String get snapshotChangesNoPrevious;
+
+  /// Title of the sheet that moves the start of the interval to another snapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare from'**
+  String get snapshotChangesPickStart;
+
+  /// Title of the sheet that moves the end of the interval to another snapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare up to'**
+  String get snapshotChangesPickEnd;
+
+  /// Screen reader label of the button showing the start of the interval.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {date}. Change'**
+  String snapshotChangesStartLabel(String date);
+
+  /// Screen reader label of the button showing the end of the interval.
+  ///
+  /// In en, this message translates to:
+  /// **'End: {date}. Change'**
+  String snapshotChangesEndLabel(String date);
+
+  /// Shown in the snapshot list after a long press on a row, until a second row is tapped or the choice is cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a second snapshot to compare it with this one.'**
+  String get snapshotsCompareHint;
 
   /// A ranking of badges by how long each would take at the recent pace, across every counter (#148). Distinct from the counter list's "closest to its next tier" sort, which measures the share of the stretch already crossed — a counter at 95 % of onyx can be four hundred days out.
   ///

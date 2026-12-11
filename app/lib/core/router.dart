@@ -50,14 +50,18 @@ abstract final class Routes {
   /// send, or with the text another agent shared to read it.
   static const compare = '/compare';
 
-  /// What a snapshot recorded that the one before it had not (#147).
+  /// What changed between two snapshots: [id] is the end, [from] the start.
+  /// Without [from] the start is the snapshot recorded just before [id].
   ///
   /// A sibling of the correction route rather than a child of it, although it
   /// reads as one: nesting would put the edit screen between this one and the
   /// list, so backing out of a reading would land on a form the agent never
   /// asked for. Both are one step from the list, which is where both came
   /// from.
-  static String snapshotChanges(String id) => '/snapshots/changes/$id';
+  static String snapshotChanges(String id, {String? from}) => Uri(
+    path: '/snapshots/changes/$id',
+    queryParameters: from == null ? null : {'from': from},
+  ).toString();
 
   /// Correcting a snapshot (§3.2) addresses it by its stored id.
   static String editSnapshot(String id) => '/snapshots/$id';
@@ -97,6 +101,7 @@ GoRouter createRouter() => GoRouter(
               path: 'changes/:id',
               builder: (context, state) => SnapshotChangesScreen(
                 snapshotId: state.pathParameters['id']!,
+                fromId: state.uri.queryParameters['from'],
               ),
             ),
             GoRoute(

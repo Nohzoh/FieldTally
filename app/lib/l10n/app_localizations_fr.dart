@@ -1213,11 +1213,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get snapshotChangesTitle => 'Ce qui a changé';
 
   @override
-  String snapshotChangesInterval(String from, String to) {
-    return '$from → $to';
-  }
-
-  @override
   String snapshotChangesSpan(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1251,6 +1246,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get snapshotChangesNoPrevious =>
       'C\'est ton relevé le plus ancien : il n\'y a rien avant lui à quoi le comparer.';
+
+  @override
+  String get snapshotChangesPickStart => 'Comparer depuis';
+
+  @override
+  String get snapshotChangesPickEnd => 'Comparer jusqu\'à';
+
+  @override
+  String snapshotChangesStartLabel(String date) {
+    return 'Début : $date. Modifier';
+  }
+
+  @override
+  String snapshotChangesEndLabel(String date) {
+    return 'Fin : $date. Modifier';
+  }
+
+  @override
+  String get snapshotsCompareHint =>
+      'Touche un second relevé pour le comparer à celui-ci.';
 
   @override
   String get withinReachTitle => 'À portée';
