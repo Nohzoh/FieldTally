@@ -56,7 +56,7 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2
   # HTTP client — the only network use in v1: fetching counters.json (§3.1.4)
-  http: ^1.6.0
+  http: ^1.7.0
   uuid: ^4.6.0
   # About section: the installed version as Android actually holds it, and the
   # two outgoing links. Reading the version rather than compiling it in means
