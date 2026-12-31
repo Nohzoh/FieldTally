@@ -420,7 +420,12 @@ const _anomalyGlobalOpEmblems = {
   'cygnus_reso_points',
 };
 
-const _anomalyEmblems = {'orion_tokens', 'apollo_tokens', 'cygnus_tokens'};
+const _anomalyEmblems = {
+  'orion_tokens',
+  'apollo_tokens',
+  'cygnus_tokens',
+  'argo_tokens',
+};
 
 /// Orion: a coin struck with the belt. Worn by both of its medals (#123).
 void _orionMotif(Canvas c, Paint fill, Paint stroke) {
@@ -453,6 +458,29 @@ void _cygnusMotif(Canvas c, Paint fill, Paint stroke) {
       ..moveTo(13.6, 19.2)
       ..cubicTo(12.4, 10.4, 17.6, 7.8, 19.2, 10.6)
       ..lineTo(21, 9.4),
+    stroke,
+  );
+}
+
+/// Argo: the ship under sail — a mast, one full sail, and the hull below.
+void _argoMotif(Canvas c, Paint fill, Paint stroke) {
+  _line(c, stroke..strokeWidth = 2.2, 12, 4.2, 12, 15);
+  c.drawPath(
+    Path()
+      ..moveTo(13.6, 5)
+      ..quadraticBezierTo(19.4, 8.4, 18.4, 13)
+      ..lineTo(13.6, 13)
+      ..close(),
+    fill,
+  );
+  c.drawPath(
+    Path()
+      ..moveTo(4.2, 15)
+      ..lineTo(19.8, 15)
+      ..quadraticBezierTo(18.4, 19.6, 14.4, 19.6)
+      ..lineTo(9.6, 19.6)
+      ..quadraticBezierTo(5.6, 19.6, 4.2, 15)
+      ..close(),
     stroke,
   );
 }
@@ -676,6 +704,8 @@ final _glyphs = <String, void Function(Canvas, Paint, Paint)>{
   'cygnus_tokens': _cygnusMotif,
   'cygnus_battle_beacons': _cygnusMotif,
   'cygnus_reso_points': _cygnusMotif,
+
+  'argo_tokens': _argoMotif,
 
   // A glyph traced: one stroke across its nodes.
   'translator': (c, fill, stroke) {
