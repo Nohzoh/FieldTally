@@ -22,6 +22,7 @@ import '../../domain/dashboard.dart';
 import '../../domain/guards/import_guards.dart';
 import '../../domain/models/changelog_release.dart';
 import '../../domain/models/counter_registry.dart';
+import '../../domain/models/stat_snapshot.dart';
 import '../../domain/models/tracked_counter.dart';
 import '../../domain/goal.dart';
 import '../../domain/repositories/goal_repository.dart';
@@ -131,6 +132,26 @@ final snapshotsProvider = StreamProvider<List<StoredSnapshot>>(
   (ref) => ref.watch(snapshotRepositoryProvider).watchAll(),
 );
 
+/// Whether these snapshots show an agent who has recursed.
+///
+/// Any of them, rather than the latest: a recursion is never undone, and an
+/// imported history can end on a snapshot that does not carry the counter.
+bool hasRecursed(Iterable<StatSnapshot> snapshots) => snapshots.any(
+  (s) => (s.counters[CounterRegistry.recursionsHeader] ?? 0) > 0,
+);
+
+/// The registry with the ladders this agent can climb, null until it is
+/// loaded. Whatever reads a badge tier goes through this one rather than
+/// [counterRegistryProvider], which knows nothing of the agent.
+final agentRegistryProvider = Provider<CounterRegistry?>((ref) {
+  final snapshots = ref.watch(snapshotsProvider).asData?.value ?? const [];
+  final registry = ref.watch(counterRegistryProvider).asData?.value;
+
+  return registry?.forAgent(
+    hasRecursed: hasRecursed([for (final s in snapshots) s.snapshot]),
+  );
+});
+
 /// Years the history actually touches, newest first (#153).
 final recordedYearsProvider = Provider<List<int>>((ref) {
   final snapshots = ref.watch(snapshotsProvider).asData?.value ?? const [];
@@ -145,7 +166,7 @@ final recordedYearsProvider = Provider<List<int>>((ref) {
 /// reports rather than drawing an empty page.
 final yearInReviewProvider = Provider.family<YearInReview?, int>((ref, year) {
   final snapshots = ref.watch(snapshotsProvider).asData?.value ?? const [];
-  final registry = ref.watch(counterRegistryProvider).asData?.value;
+  final registry = ref.watch(agentRegistryProvider);
 
   return YearInReviewBuilder(registry: registry).build(
     snapshots: [for (final stored in snapshots) stored.snapshot],
@@ -175,7 +196,7 @@ final homeWidgetSummaryProvider = Provider.family<HomeWidgetSummary, int>((
   final pinned =
       ref.watch(widgetInstanceCountersProvider(appWidgetId)).asData?.value ??
       const [];
-  final registry = ref.watch(counterRegistryProvider).asData?.value;
+  final registry = ref.watch(agentRegistryProvider);
 
   return HomeWidgetSummaryBuilder(registry: registry).build(
     snapshots: [for (final stored in snapshots) stored.snapshot],
@@ -217,7 +238,7 @@ final exportFilePickerProvider = Provider<ExportFilePicker>(
 /// normal state of this list, not a failure to load.
 final withinReachProvider = Provider<List<ReachableBadge>>((ref) {
   final snapshots = ref.watch(snapshotsProvider).asData?.value ?? const [];
-  final registry = ref.watch(counterRegistryProvider).asData?.value;
+  final registry = ref.watch(agentRegistryProvider);
 
   return const WithinReachBuilder().build(
     snapshots: [for (final stored in snapshots) stored.snapshot],

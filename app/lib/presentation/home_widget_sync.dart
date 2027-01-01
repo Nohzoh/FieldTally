@@ -23,7 +23,7 @@ Future<void> writeHomeWidgetInstance(
   required String languageCode,
 }) async {
   final snapshots = container.read(snapshotsProvider).asData?.value ?? const [];
-  final registry = container.read(counterRegistryProvider).asData?.value;
+  final registry = container.read(agentRegistryProvider);
   final repository = container.read(widgetInstanceCounterRepositoryProvider);
   final coordinator = container.read(homeWidgetCoordinatorProvider);
   final builder = HomeWidgetSummaryBuilder(registry: registry);

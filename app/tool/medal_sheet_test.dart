@@ -22,7 +22,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every tier, plus the unearned case that opens each row.
-const _tiers = <String?>[null, 'bronze', 'silver', 'gold', 'platinum', 'onyx'];
+const _tiers = <String?>[
+  null,
+  'bronze',
+  'silver',
+  'gold',
+  'recursed_gold',
+  'platinum',
+  'onyx',
+];
 
 const _outDir = 'build/design';
 
@@ -95,7 +103,7 @@ void main() {
       // the eighteenth pushed a fixed 1500 over by 28 pixels, and the striped
       // overflow band lands on the very thing the sheet exists to judge.
       tester.view.physicalSize = Size(
-        1000,
+        1120,
         240 + MedalIcon.emblemKeys.length * 76,
       );
       tester.view.devicePixelRatio = 1;

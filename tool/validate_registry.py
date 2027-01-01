@@ -173,29 +173,34 @@ def validate(path: Path) -> list[str]:
                     f"badge ladder has an end to respect"
                 )
 
-        # Badge thresholds (§3.6): optional, but strictly increasing.
-        tiers = entry.get("tiers")
-        if tiers is not None:
-            if not isinstance(tiers, list) or not tiers:
-                errors.append(f"{where}: 'tiers' must be a non-empty list")
+        # Badge thresholds (§3.6): optional, but strictly increasing. Those
+        # reserved for agents who have recursed continue the same ladder.
+        ladder: list[float] = []
+        for field in ("tiers", "recursed_tiers"):
+            tiers = entry.get(field)
+            if tiers is None:
                 continue
-            values = []
+            if not isinstance(tiers, list) or not tiers:
+                errors.append(f"{where}: '{field}' must be a non-empty list")
+                continue
+            if field == "recursed_tiers" and not entry.get("tiers"):
+                errors.append(f"{where}: 'recursed_tiers' without 'tiers'")
             for j, tier in enumerate(tiers):
                 if not isinstance(tier, dict):
-                    errors.append(f"{where}.tiers[{j}]: must be an object")
+                    errors.append(f"{where}.{field}[{j}]: must be an object")
                     continue
                 name, value = tier.get("name"), tier.get("value")
                 if not isinstance(name, str) or not name:
-                    errors.append(f"{where}.tiers[{j}]: missing 'name'")
+                    errors.append(f"{where}.{field}[{j}]: missing 'name'")
                 if not isinstance(value, (int, float)) or isinstance(value, bool):
-                    errors.append(f"{where}.tiers[{j}]: 'value' must be a number")
+                    errors.append(f"{where}.{field}[{j}]: 'value' must be a number")
                 else:
-                    values.append(value)
-            if values != sorted(set(values)) or len(values) != len(set(values)):
-                errors.append(
-                    f"{where}: badge thresholds must be strictly increasing "
-                    f"(got: {values})"
-                )
+                    ladder.append(value)
+        if ladder != sorted(set(ladder)):
+            errors.append(
+                f"{where}: badge thresholds must be strictly increasing "
+                f"(got: {ladder})"
+            )
 
     # Every declared category must be used, except the catch-all 'other',
     # which is the app-side fallback for counters not yet enriched.

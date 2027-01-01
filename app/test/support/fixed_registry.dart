@@ -104,3 +104,18 @@ FixedRegistryNotifier undrawnLadderRegistry() =>
 FixedRegistryNotifier closedLadderRegistry() => FixedRegistryNotifier(
   registryWithEventLadder(endsAt: DateTime.utc(2026, 5, 11, 18)),
 );
+
+/// A seasonal ladder with a tier reserved for agents who have recursed, on
+/// `Argo Tokens`.
+FixedRegistryNotifier recursedLadderRegistry() {
+  final doc =
+      jsonDecode(File(seedAssetPath).readAsStringSync())
+          as Map<String, dynamic>;
+  final counters = doc['counters'] as Map<String, dynamic>;
+  (counters['argo_tokens'] as Map<String, dynamic>)['recursed_tiers'] = [
+    {'name': 'recursed_gold', 'value': 40000},
+  ];
+  return FixedRegistryNotifier(
+    const CounterRegistryLoader().parse(jsonEncode(doc)),
+  );
+}

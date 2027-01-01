@@ -71,7 +71,7 @@ class _Review extends ConsumerWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
     final language = Localizations.localeOf(context).languageCode;
-    final registry = ref.watch(counterRegistryProvider).asData?.value;
+    final registry = ref.watch(agentRegistryProvider);
 
     final dates = DateFormat(l10n.shortDateFormat, locale);
     final numbers = NumberFormat.decimalPattern(language);

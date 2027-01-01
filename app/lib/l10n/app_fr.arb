@@ -185,6 +185,7 @@
   "projectionTier_gold": "Or",
   "projectionTier_platinum": "Platine",
   "projectionTier_onyx": "Onyx",
+  "projectionTier_recursed_gold": "Or récursé",
   "projectionRemaining": "{remaining} restants pour {tier}",
   "projectionRemainingMultiple": "{remaining} restants pour ×{count}",
   "projectionRemainingMultipleSemantics": "{remaining} restants pour atteindre {count} fois {tier}",

@@ -41,7 +41,7 @@ class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final card = ref.watch(shareCardProvider);
-    final registry = ref.watch(counterRegistryProvider).asData?.value;
+    final registry = ref.watch(agentRegistryProvider);
     final period = ref.watch(shareCardPeriodProvider);
     // The last-snapshot period needs an earlier import to measure from.
     final snapshotCount = ref.watch(snapshotsProvider).asData?.value.length;
