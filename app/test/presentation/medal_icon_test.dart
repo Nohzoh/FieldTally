@@ -152,6 +152,18 @@ void main() {
       expect(MedalMetal.of(null, Brightness.light), isNull);
     });
 
+    test('give recursed gold the metal of gold, and the wings', () {
+      for (final brightness in Brightness.values) {
+        final gold = MedalMetal.of('gold', brightness)!;
+        final recursed = MedalMetal.of('recursed_gold', brightness)!;
+        expect(recursed.rim, gold.rim);
+        expect(recursed.winged, isTrue);
+        for (final tier in tiers) {
+          expect(MedalMetal.of(tier, brightness)!.winged, isFalse);
+        }
+      }
+    });
+
     test('fill onyx solid, and only onyx', () {
       for (final brightness in Brightness.values) {
         for (final tier in tiers) {
@@ -177,7 +189,7 @@ void main() {
             home: Center(
               child: Wrap(
                 children: [
-                  for (final tier in [null, ...tiers])
+                  for (final tier in [null, ...tiers, 'recursed_gold'])
                     MedalIcon(counterKey: key, tierName: tier),
                 ],
               ),

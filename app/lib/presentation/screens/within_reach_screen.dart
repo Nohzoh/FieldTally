@@ -80,7 +80,7 @@ class _BadgeTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final registry = ref.watch(counterRegistryProvider).asData?.value;
+    final registry = ref.watch(agentRegistryProvider);
     final language = Localizations.localeOf(context).languageCode;
 
     final enrichment = registry?.forExportHeader(badge.exportHeader);

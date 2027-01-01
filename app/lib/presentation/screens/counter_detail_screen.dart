@@ -54,7 +54,7 @@ class _CounterDetailScreenState extends ConsumerState<CounterDetailScreen> {
     // one first and one last, so the day is enough.
     final moments = DateFormat(l10n.shortDateTimeFormat, locale);
 
-    final registry = ref.watch(counterRegistryProvider).asData?.value;
+    final registry = ref.watch(agentRegistryProvider);
     final enrichment = registry?.forExportHeader(exportHeader);
     final label = enrichment?.label(language) ?? exportHeader;
 

@@ -72,7 +72,7 @@ class _CounterList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final query = ref.watch(counterQueryProvider);
-    final registry = ref.watch(counterRegistryProvider).asData?.value;
+    final registry = ref.watch(agentRegistryProvider);
 
     final builder = CounterListBuilder(
       registry: registry,
@@ -199,7 +199,7 @@ class _Controls extends ConsumerWidget {
     // The medal filter reads the registry. Until it has loaded there is
     // nothing to filter on, so the chip is disabled rather than silently
     // emptying the list (§3.1.4).
-    final registry = ref.watch(counterRegistryProvider).asData?.value;
+    final registry = ref.watch(agentRegistryProvider);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

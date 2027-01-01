@@ -113,6 +113,43 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  group('a tier reserved for agents who have recursed', () {
+    Future<void> pumpArgo(
+      WidgetTester tester, {
+      required int recursions,
+    }) async {
+      final repository = await pumpCounterList(
+        tester,
+        registry: recursedLadderRegistry,
+      );
+      // The sample export is from an agent who has recursed.
+      await repository.delete((await repository.latest())!.id);
+      await repository.save(
+        StatSnapshot(
+          timeSpan: TimeSpan.allTime,
+          agentName: 'AgentDemo',
+          faction: 'Enlightened',
+          recordedAt: DateTime(2030, 1, 1),
+          level: 9,
+          counters: {'Argo Tokens': 41000, 'Recursions': recursions},
+        ),
+      );
+      await tester.pumpAndSettle();
+      await search(tester, 'Argo');
+    }
+
+    testWidgets('is worn once they have', (tester) async {
+      await pumpArgo(tester, recursions: 1);
+      expect(find.textContaining('Recursed Gold medal'), findsOneWidget);
+    });
+
+    testWidgets('leaves the others at gold', (tester) async {
+      await pumpArgo(tester, recursions: 0);
+      expect(find.textContaining('Recursed'), findsNothing);
+      expect(find.textContaining('Gold medal'), findsOneWidget);
+    });
+  });
+
   group('counter list (§3.4)', () {
     testWidgets('lists counters grouped by the in-game categories', (
       tester,

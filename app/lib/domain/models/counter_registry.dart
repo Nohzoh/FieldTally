@@ -59,6 +59,7 @@ class CounterEnrichment {
     required this.labels,
     this.periodized = true,
     this.tiers = const [],
+    this.recursedTiers = const [],
     this.endsAt,
   });
 
@@ -97,6 +98,24 @@ class CounterEnrichment {
   /// only the raw history is shown.
   final List<CounterTier> tiers;
 
+  /// Thresholds above [tiers] that only an agent who has recursed can reach.
+  ///
+  /// Kept apart from [tiers] so that whatever reads a ladder cannot offer one
+  /// of these to an agent the game would never show it to. They join the
+  /// ladder through [CounterRegistry.forAgent].
+  final List<CounterTier> recursedTiers;
+
+  CounterEnrichment _withRecursedTiers() => CounterEnrichment(
+    key: key,
+    exportHeader: exportHeader,
+    categoryKey: categoryKey,
+    order: order,
+    labels: labels,
+    periodized: periodized,
+    tiers: [...tiers, ...recursedTiers],
+    endsAt: endsAt,
+  );
+
   String label(String languageCode) =>
       labels[languageCode] ?? labels['en'] ?? exportHeader;
 
@@ -110,6 +129,10 @@ class CounterEnrichment {
         periodized: json['periodized'] as bool? ?? true,
         tiers: [
           for (final tier in (json['tiers'] as List? ?? const []))
+            CounterTier.fromJson(tier as Map<String, dynamic>),
+        ],
+        recursedTiers: [
+          for (final tier in (json['recursed_tiers'] as List? ?? const []))
             CounterTier.fromJson(tier as Map<String, dynamic>),
         ],
         // Unparseable rather than absent is treated as absent: a malformed
@@ -183,6 +206,28 @@ class CounterRegistry {
           CounterCategory.fromJson(c as Map<String, dynamic>),
       ],
       counters: counters,
+    );
+  }
+
+  /// Export header of the counter that says whether an agent has recursed.
+  static const recursionsHeader = 'Recursions';
+
+  /// The registry as it applies to one agent: once they have recursed, the
+  /// tiers reserved for that are part of their ladders.
+  CounterRegistry forAgent({required bool hasRecursed}) {
+    final counters = _byExportHeader.values;
+    if (!hasRecursed || counters.every((c) => c.recursedTiers.isEmpty)) {
+      return this;
+    }
+
+    return CounterRegistry(
+      schemaVersion: schemaVersion,
+      updatedAt: updatedAt,
+      categories: [...categories.values],
+      counters: [
+        for (final c in counters)
+          c.recursedTiers.isEmpty ? c : c._withRecursedTiers(),
+      ],
     );
   }
 

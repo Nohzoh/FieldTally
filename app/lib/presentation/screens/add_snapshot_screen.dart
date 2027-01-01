@@ -119,6 +119,7 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
     // Read before saving: afterwards the newest snapshot is this one.
     final previous = (await repository.latest())?.snapshot;
     await repository.save(snapshot);
+    final history = await repository.all();
 
     // A milestone and the reminder are both consequences of the history
     // moving, so both are re-evaluated here rather than left to drift (§3.7).
@@ -127,7 +128,9 @@ class _AddSnapshotScreenState extends ConsumerState<AddSnapshotScreen> {
     await coordinator.announceMilestones(
       current: snapshot,
       previous: previous,
-      registry: registry,
+      registry: registry.forAgent(
+        hasRecursed: hasRecursed([for (final s in history) s.snapshot]),
+      ),
       l10n: l10n,
       language: language,
     );

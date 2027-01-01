@@ -11,6 +11,7 @@ String tierLabel(AppLocalizations l10n, String name) => switch (name) {
   'gold' => l10n.projectionTier_gold,
   'platinum' => l10n.projectionTier_platinum,
   'onyx' => l10n.projectionTier_onyx,
+  'recursed_gold' => l10n.projectionTier_recursed_gold,
   // A tier the app does not know the name of still shows, under whatever
   // the registry called it.
   _ => name,

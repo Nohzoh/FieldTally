@@ -11,17 +11,30 @@ import 'package:flutter/material.dart';
 /// that made the prize the palest of the five would say the opposite of the
 /// truth.
 class MedalMetal {
-  const MedalMetal({required this.rim, required this.solid});
+  const MedalMetal({
+    required this.rim,
+    required this.solid,
+    this.winged = false,
+  });
 
   final Color rim;
 
   /// Filled edge to edge rather than tinted, with a light glyph on top.
   final bool solid;
 
+  /// Wings at the foot of the rim: the same metal, earned by an agent who has
+  /// recursed. A shape rather than a colour, because the medal is still gold.
+  final bool winged;
+
   static const _light = {
     'bronze': MedalMetal(rim: Color(0xFFA0703F), solid: false),
     'silver': MedalMetal(rim: Color(0xFF8E979F), solid: false),
     'gold': MedalMetal(rim: Color(0xFFC69320), solid: false),
+    'recursed_gold': MedalMetal(
+      rim: Color(0xFFC69320),
+      solid: false,
+      winged: true,
+    ),
     'platinum': MedalMetal(rim: Color(0xFF3E9E97), solid: false),
     'onyx': MedalMetal(rim: Color(0xFF33383D), solid: true),
   };
@@ -30,6 +43,11 @@ class MedalMetal {
     'bronze': MedalMetal(rim: Color(0xFFC08B52), solid: false),
     'silver': MedalMetal(rim: Color(0xFFAAB4BC), solid: false),
     'gold': MedalMetal(rim: Color(0xFFDCA92C), solid: false),
+    'recursed_gold': MedalMetal(
+      rim: Color(0xFFDCA92C),
+      solid: false,
+      winged: true,
+    ),
     'platinum': MedalMetal(rim: Color(0xFF57BDB5), solid: false),
     'onyx': MedalMetal(rim: Color(0xFFC9CFD5), solid: true),
   };
@@ -247,6 +265,28 @@ class _MedalPainter extends CustomPainter {
     }
   }
 
+  /// Two raised wings meeting at the foot of the medal, below the glyph.
+  ///
+  /// In the glyph's colour rather than the metal's: laid over the rim in its
+  /// own gold, they merge into it and read as a pedestal.
+  void _drawWings(Canvas canvas, Color colour) {
+    final paint = Paint()
+      ..color = colour
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    for (final side in const [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(12 + side * 0.7, 21.2)
+          ..lineTo(12 + side * 9.6, 16.8)
+          ..lineTo(12 + side * 7, 21.6)
+          ..lineTo(12 + side * 0.7, 24)
+          ..close(),
+        paint,
+      );
+    }
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.width / _grid;
@@ -266,6 +306,7 @@ class _MedalPainter extends CustomPainter {
       );
     }
     _drawRim(canvas, centre, rimColour);
+    if (metal?.winged ?? false) _drawWings(canvas, ink);
 
     final colour = metal == null
         ? unearned
@@ -299,6 +340,7 @@ class _MedalPainter extends CustomPainter {
       old.glyph != glyph ||
       old.rim != rim ||
       old.metal?.rim != metal?.rim ||
+      old.metal?.winged != metal?.winged ||
       old.ink != ink ||
       old.unearned != unearned ||
       old.onSolid != onSolid;

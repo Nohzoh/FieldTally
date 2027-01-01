@@ -1218,6 +1218,12 @@ abstract class AppLocalizations {
   /// **'Onyx'**
   String get projectionTier_onyx;
 
+  /// No description provided for @projectionTier_recursed_gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Recursed Gold'**
+  String get projectionTier_recursed_gold;
+
   /// No description provided for @projectionRemaining.
   ///
   /// In en, this message translates to:

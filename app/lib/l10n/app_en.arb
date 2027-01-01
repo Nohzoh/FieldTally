@@ -606,6 +606,7 @@
   "projectionTier_gold": "Gold",
   "projectionTier_platinum": "Platinum",
   "projectionTier_onyx": "Onyx",
+  "projectionTier_recursed_gold": "Recursed Gold",
   "projectionRemaining": "{remaining} to go for {tier}",
   "@projectionRemaining": {
     "placeholders": {

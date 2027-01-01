@@ -39,6 +39,8 @@ An entry looks like this:
 - `order` positions the counter inside its category.
 - `tiers` is optional — only add badge thresholds you know from a reliable
   source, in strictly increasing order.
+- `recursed_tiers` is optional too — thresholds above `tiers` that the game
+  only gives to agents who have recursed. Same shape, same order.
 
 Before opening the pull request:
 

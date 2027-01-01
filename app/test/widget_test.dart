@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:fieldtally/core/router.dart';
 import 'package:fieldtally/data/db/database.dart';
+import 'package:fieldtally/domain/models/stat_snapshot.dart';
+import 'package:fieldtally/domain/models/time_span.dart';
 import 'package:fieldtally/domain/repositories/snapshot_repository.dart';
 import 'package:fieldtally/l10n/app_localizations.dart';
 import 'package:fieldtally/presentation/providers/providers.dart';
@@ -34,6 +36,8 @@ void main() {
   Future<SnapshotRepository> pumpApp(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    FakeNotificationService? notifications,
+    CounterRegistryNotifier Function() registry = fixedRegistry,
   }) async {
     // The flutter_test default surface (800x600 logical) matches no phone: it
     // is too short, and a ListView will not build children below the fold —
@@ -49,9 +53,9 @@ void main() {
         databaseProvider.overrideWithValue(db),
         // No test asks Android to post anything (§3.7).
         notificationServiceProvider.overrideWithValue(
-          FakeNotificationService(),
+          notifications ?? FakeNotificationService(),
         ),
-        counterRegistryProvider.overrideWith(fixedRegistry),
+        counterRegistryProvider.overrideWith(registry),
       ],
     );
     // Order matters: tearDowns run last-registered-first, so the container is
@@ -193,6 +197,42 @@ void main() {
       expect(all.single.snapshot.counters, hasLength(59));
       // Saving returns to the dashboard, which now has something to show.
       expect(find.text('Nothing to show yet'), findsNothing);
+    });
+
+    testWidgets('announces a tier reserved for agents who have recursed', (
+      tester,
+    ) async {
+      final notifications = FakeNotificationService();
+      final repository = await pumpApp(
+        tester,
+        notifications: notifications,
+        registry: recursedLadderRegistry,
+      );
+      await container.read(notificationCoordinatorProvider).setEnabled(true);
+      await repository.save(
+        StatSnapshot(
+          timeSpan: TimeSpan.allTime,
+          agentName: 'AgentDemo',
+          faction: 'Enlightened',
+          recordedAt: DateTime(2020, 1, 1),
+          counters: const {'Argo Tokens': 39000, 'Recursions': 1},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final [header, row, ...] = fixture(allTimePath).split('\n');
+      await goToAddScreen(tester);
+      await analyze(
+        tester,
+        '${header.trim()}\tArgo Tokens\n${row.trim()}\t41000',
+      );
+      await tester.tap(find.text('Save this snapshot'));
+      await tester.pumpAndSettle();
+
+      expect(
+        notifications.shown.map((n) => n.title),
+        contains(contains('Recursed Gold')),
+      );
     });
   });
 

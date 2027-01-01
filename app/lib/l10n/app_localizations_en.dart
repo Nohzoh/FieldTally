@@ -721,6 +721,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectionTier_onyx => 'Onyx';
 
   @override
+  String get projectionTier_recursed_gold => 'Recursed Gold';
+
+  @override
   String projectionRemaining(String remaining, String tier) {
     return '$remaining to go for $tier';
   }
