@@ -440,5 +440,26 @@
         "TalkBack annonce les boutons retour et fermer, et les messages d’erreur sont traduits."
       ]
     }
+  },
+  "22": {
+    "version": "1.18.0",
+    "title": {
+      "en": "The Argo season has its medal",
+      "fr": "La saison Argo a sa médaille"
+    },
+    "features": {
+      "en": [
+        "Argo Tokens have their own emblem: a ship under sail.",
+        "Agents who have recursed can now go past gold: Recursed Gold, at 40,000 Argo Tokens, adds wings to the medal."
+      ],
+      "fr": [
+        "Les jetons Argo ont leur emblème : un navire sous voile.",
+        "Les agents qui ont récursé peuvent viser plus haut que l’or : l’Or récursé, à 40 000 jetons Argo, ajoute des ailes à la médaille."
+      ]
+    },
+    "fixes": {
+      "en": [],
+      "fr": []
+    }
   }
 }
